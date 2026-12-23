@@ -1,0 +1,2198 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tracer API",
+    "summary": "Service to Store and retrieve Traces between Domain Objects",
+    "version": "1.19.4"
+  },
+  "paths": {
+    "/trace": {
+      "post": {
+        "tags": [
+          "traces"
+        ],
+        "summary": "Create Link",
+        "description": "Creates a trace (link) between source and target nodes with a specific relation type.\nGets or creates the source and target nodes.\nOptionally creates a bidirectional link with a specified backward relation type.",
+        "operationId": "create_link_trace_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TraceCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/traces": {
+      "get": {
+        "tags": [
+          "traces"
+        ],
+        "summary": "Get Node Links",
+        "description": "Retrieves all traces (links) associated with a node up to `n_hops` distance.\n\nArgs:\n    query_type: Determines the type of query:\n        - \"traces_list\": (default) use for traces entity display\n        - \"traces_list_with_reference_traces\": traces list plus\n          auto-reference traces (have no version)\n        - \"graph\": use for trace entity graph display",
+        "operationId": "get_node_links_traces_get",
+        "parameters": [
+          {
+            "name": "node_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Node Id"
+            }
+          },
+          {
+            "name": "node_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/NodeType"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Version"
+            }
+          },
+          {
+            "name": "n_hops",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "N Hops"
+            }
+          },
+          {
+            "name": "query_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/QueryType",
+              "description": "Type of query: 'graph' for graph visualization, 'traces_list' for traces list, or 'traces_list_with_reference_traces' to include auto-reference traces",
+              "default": "traces_list"
+            },
+            "description": "Type of query: 'graph' for graph visualization, 'traces_list' for traces list, or 'traces_list_with_reference_traces' to include auto-reference traces"
+          },
+          {
+            "name": "all_kt_copies",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Knowledge Topic node with a traces list only: references other nodes made to the KT are listed over all its copies (each referrer once, with shown_kt_revision_id and shown_ku_version, and the trace id of that copy's edge); the KT's own edges come from this copy. Rows may carry other copies' trace ids: never delete edges from this answer.",
+              "default": false,
+              "title": "All Kt Copies"
+            },
+            "description": "Knowledge Topic node with a traces list only: references other nodes made to the KT are listed over all its copies (each referrer once, with shown_kt_revision_id and shown_ku_version, and the trace id of that copy's edge); the KT's own edges come from this copy. Rows may carry other copies' trace ids: never delete edges from this answer."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectedNodesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Locked"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/traces/batch/list": {
+      "post": {
+        "tags": [
+          "traces"
+        ],
+        "summary": "Batch Retrieve Traces",
+        "description": "Retrieve traces for multiple nodes in a single request, returned in a\ndictionary keyed by the node identifier.\n\nNodes are processed concurrently. Downstream fan-out is rate-limited by\nthe module-level semaphore in NodeDataService.bulk_resolve, so parallel\nprocessing here does not multiply the upstream load on QMS / TechDoc.\n\nSuccess is all-or-nothing: the gather below has no `return_exceptions=True`,\nso one node failing fails the whole request. A malformed node identifier\ntherefore surfaces as that node's 400, not as a partial result set.",
+        "operationId": "batch_retrieve_traces_traces_batch_list_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchRetrieveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchRetrieveResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/node/resolve": {
+      "post": {
+        "tags": [
+          "nodes"
+        ],
+        "summary": "Resolve Nodes",
+        "operationId": "resolve_nodes_node_resolve_post",
+        "parameters": [
+          {
+            "name": "include_latest_approved_and_latest_available",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "When with_linked_entities is True, collapse multi-version linked targets to latest major/approved and latest fractional/available per entity.",
+              "default": true,
+              "title": "Include Latest Approved And Latest Available"
+            },
+            "description": "When with_linked_entities is True, collapse multi-version linked targets to latest major/approved and latest fractional/available per entity."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveNodesRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/ResolvedNodeEntity"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ResolvedNodeEntityWithLinkedEntities"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "title": "Response Resolve Nodes Node Resolve Post"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Locked"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/nodes/version": {
+      "put": {
+        "tags": [
+          "nodes"
+        ],
+        "summary": "Update Node Attributes And Associated Traces",
+        "description": "Updates a node's version either in-place or by creating a new version with duplicated relationships.\n\nArgs:\n    request: FastAPI request object containing metadata\n    update: The version update parameters\n\nReturns:\n    Node: The updated/new node\n\nRaises:\n    HTTPException: If node not found or update fails",
+        "operationId": "update_node_attributes_and_associated_traces_nodes_version_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NodeAttributesUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Node"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AuditInfo": {
+        "properties": {
+          "user_id_created": {
+            "type": "string",
+            "title": "User Id Created"
+          },
+          "timestamp_created": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp Created"
+          },
+          "user_id_last_updated": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id Last Updated"
+          },
+          "timestamp_last_updated": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Last Updated"
+          },
+          "last_action": {
+            "$ref": "#/components/schemas/LastActionType"
+          },
+          "request_id_created": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id Created"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id_created",
+          "timestamp_created",
+          "last_action"
+        ],
+        "title": "AuditInfo"
+      },
+      "AutomaticTraceSource": {
+        "type": "string",
+        "enum": [
+          "text_editor",
+          "process_modeller",
+          "document_creation",
+          "submission_creation",
+          "schema_association",
+          "global_element_reference",
+          "external_file_reference",
+          "submission_creation_from_template",
+          "submission_template_creation"
+        ],
+        "title": "AutomaticTraceSource"
+      },
+      "BatchRetrieveMode": {
+        "type": "string",
+        "enum": [
+          "legacy_connected_nodes",
+          "resolved"
+        ],
+        "title": "BatchRetrieveMode"
+      },
+      "BatchRetrieveNode": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "node_type": {
+            "$ref": "#/components/schemas/NodeType"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "node_id",
+          "node_type",
+          "version"
+        ],
+        "title": "BatchRetrieveNode"
+      },
+      "BatchRetrieveRequest": {
+        "properties": {
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/BatchRetrieveNode"
+            },
+            "type": "array",
+            "title": "Nodes"
+          },
+          "n_hops": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "N Hops",
+            "default": 1
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BatchRetrieveMode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "legacy_connected_nodes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "nodes"
+        ],
+        "title": "BatchRetrieveRequest"
+      },
+      "BatchRetrieveResponse": {
+        "properties": {
+          "results": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ConnectedNodesResponse"
+            },
+            "type": "object",
+            "title": "Results"
+          },
+          "resolved_results": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/ResolvedTrace"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results"
+        ],
+        "title": "BatchRetrieveResponse"
+      },
+      "ConnectedNode": {
+        "properties": {
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "node": {
+            "$ref": "#/components/schemas/Node"
+          },
+          "relation_type": {
+            "$ref": "#/components/schemas/RelationType"
+          },
+          "tenant_metadata": {
+            "$ref": "#/components/schemas/TenantMetadata"
+          },
+          "audit_info": {
+            "$ref": "#/components/schemas/AuditInfo"
+          },
+          "outdated": {
+            "type": "boolean",
+            "title": "Outdated",
+            "default": false
+          },
+          "trace_metadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TraceMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hopsAwayFromSource": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hopsawayfromsource"
+          },
+          "shown_kt_revision_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shown Kt Revision Id"
+          },
+          "shown_ku_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shown Ku Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trace_id",
+          "node",
+          "relation_type",
+          "tenant_metadata",
+          "audit_info"
+        ],
+        "title": "ConnectedNode"
+      },
+      "ConnectedNodesResponse": {
+        "properties": {
+          "source_node": {
+            "$ref": "#/components/schemas/Node"
+          },
+          "target_node_map": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/components/schemas/ConnectedNode"
+              },
+              "type": "array"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/NodeType"
+            },
+            "type": "object",
+            "title": "Target Node Map"
+          },
+          "edges": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/EdgeWithDepth"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edges"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_node",
+          "target_node_map"
+        ],
+        "title": "ConnectedNodesResponse"
+      },
+      "EdgeWithDepth": {
+        "properties": {
+          "_id": {
+            "type": "string",
+            "title": "Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "relation_type": {
+            "items": {
+              "$ref": "#/components/schemas/RelationType"
+            },
+            "type": "array",
+            "title": "Relation Type"
+          },
+          "source_node": {
+            "anyOf": [
+              {
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "title": "Id"
+                  },
+                  "collection": {
+                    "type": "string",
+                    "title": "Collection"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "id",
+                  "collection"
+                ]
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Node"
+          },
+          "target_node": {
+            "anyOf": [
+              {
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "title": "Id"
+                  },
+                  "collection": {
+                    "type": "string",
+                    "title": "Collection"
+                  }
+                },
+                "type": "object",
+                "required": [
+                  "id",
+                  "collection"
+                ]
+              },
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Node"
+          },
+          "tenant_metadata": {
+            "$ref": "#/components/schemas/TenantMetadata"
+          },
+          "audit_info": {
+            "$ref": "#/components/schemas/AuditInfo"
+          },
+          "outdated": {
+            "type": "boolean",
+            "title": "Outdated",
+            "default": false
+          },
+          "trace_metadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TraceMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "depth": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depth"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_id",
+          "source",
+          "target",
+          "relation_type",
+          "tenant_metadata",
+          "audit_info"
+        ],
+        "title": "EdgeWithDepth"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "title": "Detail"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Params"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorResponseCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "ErrorResponse"
+      },
+      "ErrorResponseCode": {
+        "type": "string",
+        "enum": [
+          "not_found",
+          "conflict",
+          "read_only",
+          "validation_error",
+          "forbidden",
+          "not_authenticated",
+          "business_rule_violated",
+          "unprocessable",
+          "service_unavailable",
+          "upstream_error",
+          "internal_error",
+          "mfa_required",
+          "value_bearing_in_use",
+          "trace_sync_failed",
+          "draft_content_changed",
+          "collab_revision_gone",
+          "draft_version_mismatch",
+          "draft_delete_not_owner",
+          "draft_delete_stale_head",
+          "draft_delete_not_a_draft",
+          "draft_delete_read_only",
+          "draft_delete_in_approval",
+          "draft_delete_no_previous_version",
+          "draft_delete_approval_check_unavailable",
+          "draft_delete_concurrent_write",
+          "method_not_allowed",
+          "not_acceptable",
+          "unsupported_media_type",
+          "throttled",
+          "parse_error",
+          "type_pair_not_allowed",
+          "transaction_budget_exceeded",
+          "operation_cancelled",
+          "object_archived",
+          "link_not_found",
+          "edge_source_node_missing",
+          "edge_target_node_missing",
+          "invalid_node_type",
+          "invalid_node_identifier_format",
+          "tenant_id_missing",
+          "auth_metadata_field_missing",
+          "node_target_version_exists",
+          "node_target_versions_exist",
+          "batch_duplicate_targets",
+          "batch_duplicate_sources",
+          "batch_merge_not_supported",
+          "operation_not_accepted_on_public_route",
+          "operation_previous_not_accepted_on_public_route",
+          "kt_copies_forbidden",
+          "kt_copies_unavailable",
+          "external_file_links_timed_out",
+          "previous_forms_a_cycle",
+          "document_api_validation_error",
+          "traces_not_saved"
+        ],
+        "title": "ErrorResponseCode"
+      },
+      "LastActionType": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated"
+        ],
+        "title": "LastActionType"
+      },
+      "ManualTraceSource": {
+        "type": "string",
+        "enum": [
+          "use_case"
+        ],
+        "title": "ManualTraceSource"
+      },
+      "Node": {
+        "properties": {
+          "_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "MongoDB document ObjectID"
+          },
+          "type": {
+            "$ref": "#/components/schemas/NodeType"
+          },
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Version"
+          },
+          "tenant_metadata": {
+            "$ref": "#/components/schemas/TenantMetadata"
+          },
+          "audit_info": {
+            "$ref": "#/components/schemas/AuditInfo"
+          },
+          "deleted": {
+            "type": "boolean",
+            "title": "Deleted",
+            "default": false
+          },
+          "read_only": {
+            "type": "boolean",
+            "title": "Read Only",
+            "default": false
+          },
+          "read_only_reason": {
+            "$ref": "#/components/schemas/ReadOnlyReason",
+            "default": "approved"
+          },
+          "archived": {
+            "type": "boolean",
+            "title": "Archived",
+            "default": false
+          },
+          "archived_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "type",
+          "node_id",
+          "tenant_metadata",
+          "audit_info"
+        ],
+        "title": "Node"
+      },
+      "NodeAttributesUpdate": {
+        "properties": {
+          "sourceType": {
+            "$ref": "#/components/schemas/NodeType"
+          },
+          "sourceId": {
+            "type": "string",
+            "title": "Sourceid"
+          },
+          "sourceVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Sourceversion"
+          },
+          "newSourceType": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "newSourceId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Newsourceid"
+          },
+          "newVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Newversion"
+          },
+          "updateMode": {
+            "$ref": "#/components/schemas/NodeAttributesUpdateMode"
+          },
+          "excludedRelations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RelationType"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Excludedrelations"
+          },
+          "allowedRelations": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/RelationType"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowedrelations"
+          },
+          "operation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VersionOperation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "originalType": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NodeType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "originalId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Originalid"
+          },
+          "originalVersion": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Originalversion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sourceType",
+          "sourceId",
+          "sourceVersion",
+          "newVersion",
+          "updateMode"
+        ],
+        "title": "NodeAttributesUpdate"
+      },
+      "NodeAttributesUpdateMode": {
+        "type": "string",
+        "enum": [
+          "in_place",
+          "create_new",
+          "merge_into"
+        ],
+        "title": "NodeAttributesUpdateMode"
+      },
+      "NodeType": {
+        "type": "string",
+        "enum": [
+          "SOP",
+          "WorkInstruction",
+          "Form",
+          "Product",
+          "ProductFamily",
+          "KnowledgeUnit",
+          "KnowledgeTopic",
+          "KnowledgeUnitSchema",
+          "KnowledgeTopicSchema",
+          "Document",
+          "Template",
+          "Record",
+          "File",
+          "Submission",
+          "ExternalFile",
+          "GlobalElement",
+          "SubmissionTemplate",
+          "QmList"
+        ],
+        "title": "NodeType"
+      },
+      "OwnerSide": {
+        "type": "string",
+        "enum": [
+          "source",
+          "target"
+        ],
+        "title": "OwnerSide",
+        "description": "Which end of an edge owns it: the object whose content makes the trace."
+      },
+      "QueryType": {
+        "type": "string",
+        "enum": [
+          "graph",
+          "traces_list",
+          "traces_list_with_reference_traces"
+        ],
+        "title": "QueryType"
+      },
+      "ReadOnlyReason": {
+        "type": "string",
+        "enum": [
+          "approved",
+          "locked",
+          "archived"
+        ],
+        "title": "ReadOnlyReason"
+      },
+      "RelationType": {
+        "type": "string",
+        "enum": [
+          "is_related",
+          "mentions",
+          "is_mentioned_by",
+          "is_parent",
+          "has_parent",
+          "contributes_to",
+          "connected_within_use_case",
+          "auto_referenced_in_text_editor",
+          "auto_referenced_in_process_modeller",
+          "auto_based_on_template",
+          "auto_document_part_of_submission",
+          "auto_submission_contains_document",
+          "auto_based_on_schema",
+          "auto_schema_for",
+          "auto_referenced_by_domain_object",
+          "auto_referenced_global_element",
+          "auto_referenced_product_data_collection",
+          "auto_referenced_external_file",
+          "auto_referenced_domain_object_contains_external_file",
+          "auto_based_on_submission_template",
+          "auto_template_part_of_submission_template",
+          "auto_submission_template_contains_template"
+        ],
+        "title": "RelationType"
+      },
+      "ResolveNodesRequest": {
+        "properties": {
+          "node_identifiers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Node Identifiers",
+            "default": []
+          },
+          "include_data": {
+            "type": "boolean",
+            "title": "Include Data",
+            "default": false
+          },
+          "with_linked_entities": {
+            "type": "boolean",
+            "title": "With Linked Entities",
+            "default": false
+          },
+          "linked_entity_filters": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linked Entity Filters",
+            "description": "When with_linked_entities is True: maps each node identifier to allowed linked_* groups (e.g. linked_documents, linked_global_element_entries). None means resolve requested nodes only — no hop-1 trace targets are loaded."
+          },
+          "record_linked_entity_filters": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Linked Entity Filters",
+            "description": "Maps a KT/GlobalElement container node identifier to the linked_* keys to fetch for its embedded record rows. None means use the default (all supported keys, i.e. current behavior). An entry with an empty list skips linked-entity enrichment entirely for that container's rows."
+          },
+          "record_use_case_column_filters": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Record Use Case Column Filters",
+            "description": "Maps a KT container node identifier to the allow-listed use-case column display labels (e.g. 'causes → Hazardous Situation', matching UseCaseColumnView.relation_name + ' → ' + target_knowledge_topic_name) to compute for its embedded record rows. None, a missing entry, or an empty list computes nothing for that container — this is the hidden-by-default gate."
+          }
+        },
+        "type": "object",
+        "title": "ResolveNodesRequest",
+        "description": "Request body for POST /node/resolve (node_identifiers may be empty)."
+      },
+      "ResolvedNodeEntity": {
+        "properties": {
+          "entity_id": {
+            "type": "string",
+            "title": "Entity Id",
+            "description": "the id of the entity. in case of versioned entites, this is the parent id"
+          },
+          "entity_type": {
+            "$ref": "#/components/schemas/NodeType"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "entity_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Version",
+            "default": ""
+          },
+          "additional_data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Additional Data"
+          },
+          "versions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/VersionData"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Versions"
+          },
+          "archived": {
+            "type": "boolean",
+            "title": "Archived",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "entity_id",
+          "entity_type",
+          "name"
+        ],
+        "title": "ResolvedNodeEntity"
+      },
+      "ResolvedNodeEntityWithLinkedEntities": {
+        "properties": {
+          "entity": {
+            "$ref": "#/components/schemas/ResolvedNodeEntity"
+          },
+          "linked_sops": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedNodeEntity"
+            },
+            "type": "array",
+            "title": "Linked Sops",
+            "default": []
+          },
+          "linked_work_instructions": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedNodeEntity"
+            },
+            "type": "array",
+            "title": "Linked Work Instructions",
+            "default": []
+          },
+          "linked_products": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedNodeEntity"
+            },
+            "type": "array",
+            "title": "Linked Products",
+            "default": []
+          },
+          "linked_files": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedNodeEntity"
+            },
+            "type": "array",
+            "title": "Linked Files",
+            "default": []
+          },
+          "linked_documents": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedNodeEntity"
+            },
+            "type": "array",
+            "title": "Linked Documents",
+            "default": []
+          },
+          "linked_forms": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedNodeEntity"
+            },
+            "type": "array",
+            "title": "Linked Forms",
+            "default": []
+          },
+          "linked_knowledge_topics": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedNodeEntity"
+            },
+            "type": "array",
+            "title": "Linked Knowledge Topics",
+            "default": []
+          },
+          "linked_knowledge_units": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedNodeEntity"
+            },
+            "type": "array",
+            "title": "Linked Knowledge Units",
+            "default": []
+          },
+          "linked_templates": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedNodeEntity"
+            },
+            "type": "array",
+            "title": "Linked Templates",
+            "default": []
+          },
+          "linked_submissions": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedNodeEntity"
+            },
+            "type": "array",
+            "title": "Linked Submissions",
+            "default": []
+          },
+          "linked_records": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedNodeEntity"
+            },
+            "type": "array",
+            "title": "Linked Records",
+            "default": []
+          },
+          "linked_global_elements": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedNodeEntity"
+            },
+            "type": "array",
+            "title": "Linked Global Elements",
+            "default": []
+          },
+          "linked_global_element_entries": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedNodeEntity"
+            },
+            "type": "array",
+            "title": "Linked Global Element Entries",
+            "default": []
+          },
+          "linked_use_case_records": {
+            "items": {
+              "$ref": "#/components/schemas/ResolvedNodeEntity"
+            },
+            "type": "array",
+            "title": "Linked Use Case Records",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "entity"
+        ],
+        "title": "ResolvedNodeEntityWithLinkedEntities",
+        "description": "Resolved entity plus optional linked entities (traces resolved and grouped by type)."
+      },
+      "ResolvedTrace": {
+        "properties": {
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace Id"
+          },
+          "relation_type": {
+            "type": "string",
+            "title": "Relation Type"
+          },
+          "resolved_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResolvedNodeEntity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolved_target": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResolvedNodeEntity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "trace_id",
+          "relation_type",
+          "resolved_source",
+          "resolved_target"
+        ],
+        "title": "ResolvedTrace"
+      },
+      "TenantMetadata": {
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "title": "Tenant Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tenant_id"
+        ],
+        "title": "TenantMetadata"
+      },
+      "TraceCreate": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "sourceType": {
+            "$ref": "#/components/schemas/NodeType"
+          },
+          "sourceVersion": {
+            "type": "string",
+            "title": "Sourceversion"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "targetType": {
+            "$ref": "#/components/schemas/NodeType"
+          },
+          "targetVersion": {
+            "type": "string",
+            "title": "Targetversion"
+          },
+          "relation_type": {
+            "$ref": "#/components/schemas/RelationType",
+            "default": "is_related"
+          },
+          "create_bidirectional": {
+            "type": "boolean",
+            "title": "Create Bidirectional",
+            "default": false
+          },
+          "backward_relation_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RelationType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "origin": {
+            "$ref": "#/components/schemas/TraceOrigin",
+            "default": "manual"
+          },
+          "automatic_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AutomaticTraceSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "manual_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ManualTraceSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "sourceType",
+          "sourceVersion",
+          "target",
+          "targetType",
+          "targetVersion"
+        ],
+        "title": "TraceCreate"
+      },
+      "TraceMetadata": {
+        "properties": {
+          "origin": {
+            "$ref": "#/components/schemas/TraceOrigin",
+            "default": "manual"
+          },
+          "automatic_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AutomaticTraceSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "manual_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ManualTraceSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner_side": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OwnerSide"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "TraceMetadata",
+        "description": "Additional metadata for traces, including origin information"
+      },
+      "TraceOrigin": {
+        "type": "string",
+        "enum": [
+          "manual",
+          "automatic"
+        ],
+        "title": "TraceOrigin"
+      },
+      "TraceResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "relation_type": {
+            "$ref": "#/components/schemas/RelationType"
+          },
+          "source_node": {
+            "$ref": "#/components/schemas/Node"
+          },
+          "target_node": {
+            "$ref": "#/components/schemas/Node"
+          },
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "tenant_metadata": {
+            "$ref": "#/components/schemas/TenantMetadata"
+          },
+          "audit_info": {
+            "$ref": "#/components/schemas/AuditInfo"
+          },
+          "outdated": {
+            "type": "boolean",
+            "title": "Outdated",
+            "default": false
+          },
+          "trace_metadata": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TraceMetadata"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "source",
+          "target",
+          "relation_type",
+          "source_node",
+          "target_node",
+          "trace_id",
+          "tenant_metadata",
+          "audit_info"
+        ],
+        "title": "TraceResponse"
+      },
+      "VersionData": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "revision_id": {
+            "type": "string",
+            "title": "Revision Id",
+            "description": "the id of each revision"
+          },
+          "commit_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit Message"
+          },
+          "is_latest_approved": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Latest Approved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "revision_id",
+          "commit_message",
+          "is_latest_approved"
+        ],
+        "title": "VersionData"
+      },
+      "VersionOperation": {
+        "type": "string",
+        "enum": [
+          "commit",
+          "publish",
+          "duplicate",
+          "duplicate_without_content",
+          "create_from_schema",
+          "save_as_schema",
+          "copy_records",
+          "copy_records_into_schema"
+        ],
+        "title": "VersionOperation"
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ]
+}

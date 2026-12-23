@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: "Test (Go ${{ matrix.go }})"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        # 1.22 is the oldest Go the module promises (go.mod); stable is what customers get.
+        go: ["1.22", "stable"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ matrix.go }}
+      - name: gofmt
+        if: matrix.go == 'stable'
+        run: test -z "$(gofmt -l .)" || (gofmt -l .; echo "::error::run make fmt"; exit 1)
+      - name: go vet
+        run: go vet ./...
+      - name: Tests
+        env:
+          GOTOOLCHAIN: local
+        run: go test -race -count=1 ./...
+
+  generated:
+    name: Generated code matches specs/
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/go.mod
+          cache-dependency-path: tools/go.sum
+      - name: Generator tests
+        working-directory: tools
+        run: go vet ./... && go test ./...
+      - name: make check
+        run: make check

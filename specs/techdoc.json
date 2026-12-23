@@ -1,0 +1,5815 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tech Doc API",
+    "summary": "Multi-tennant application managing CRUD operations on our Products",
+    "version": "1.19.4"
+  },
+  "paths": {
+    "/products/": {
+      "get": {
+        "tags": [
+          "product"
+        ],
+        "summary": "Get latest revisions of all products",
+        "description": "Returns a collection of the latest (or latest approved) revision for each product, fully resolved with knowledge units, knowledge topics, and product families. For a faster list-view response use **GET /slim** instead.",
+        "operationId": "list_latest_products_revisions_for_all_products_products__get",
+        "responses": {
+          "200": {
+            "description": "Retrieve the latest revision for all products",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductCollection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/products/slim": {
+      "get": {
+        "tags": [
+          "product"
+        ],
+        "summary": "Get latest revisions of all products (slim)",
+        "description": "Returns a lightweight collection of the latest revision for each product. `knowledge_units` and `knowledge_topics` are omitted entirely. `product_families` are returned as shallow identity refs (`_id` + `product_family_history_id`) only, with no nested data. Recommended for frontend list views where full nesting is not required.",
+        "operationId": "list_latest_products_revisions_for_all_products_slim_products_slim_get",
+        "responses": {
+          "200": {
+            "description": "Retrieve a lightweight list of the latest revision for all products",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlimProductCollection"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/products/{product_history_id}": {
+      "get": {
+        "tags": [
+          "product"
+        ],
+        "summary": "Get product revision by history ID and version",
+        "description": "Returns a specific product revision or the latest one if no version is specified.",
+        "operationId": "get_specific_product_revision_by_history_id_and_version_products__product_history_id__get",
+        "parameters": [
+          {
+            "name": "product_history_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "5eb7cf5a86d9755df3a6c593",
+              "title": "Product History Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Specific version to retrieve (e.g., '1.2'). If not provided, returns latest revision.",
+              "title": "Version"
+            },
+            "description": "Specific version to retrieve (e.g., '1.2'). If not provided, returns latest revision."
+          },
+          {
+            "name": "combine_related_product_families_kus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Whether to include knowledge units from related product families",
+              "default": false,
+              "title": "Combine Related Product Families Kus"
+            },
+            "description": "Whether to include knowledge units from related product families"
+          },
+          {
+            "name": "latest_approved",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Whether to return the latest approved revision of the product (if available), otherwise returns the latest revision.",
+              "default": false,
+              "title": "Latest Approved"
+            },
+            "description": "Whether to return the latest approved revision of the product (if available), otherwise returns the latest revision."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FullProductView"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Locked"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/ku/": {
+      "get": {
+        "tags": [
+          "knowledge units"
+        ],
+        "summary": "Get All Knowledge Unit Histories",
+        "operationId": "get_all_knowledge_units_histories_ku__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KnowledgeUnitHistoryGroup"
+                  },
+                  "type": "array",
+                  "title": "Response Get All Knowledge Units Histories Ku  Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      },
+      "post": {
+        "tags": [
+          "knowledge units"
+        ],
+        "summary": "Create Knowledge Unit",
+        "description": "Insert a new knowledge unit.\nA unique `id` will be created and provided in the response.\nWe always require a product history id to add a new knowledge unit",
+        "operationId": "create_knowledge_unit_ku__post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_knowledge_unit_ku__post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Add new knowledge unit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FullKnowledgeUnitView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/ku/{knowledge_unit_history_id}": {
+      "get": {
+        "tags": [
+          "knowledge units"
+        ],
+        "summary": "Get Ku With Topics By Version Or Latest",
+        "description": "Get a knowledge unit with topics by history ID.\n\n- **knowledge_unit_history_id**: The knowledge unit history ID\n- **version**: Optional version string in format 'major.minor' (e.g., '1.2'). If not provided, returns the latest revision.",
+        "operationId": "get_ku_with_topics_by_version_or_latest_ku__knowledge_unit_history_id__get",
+        "parameters": [
+          {
+            "name": "knowledge_unit_history_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "5eb7cf5a86d9755df3a6c593",
+              "title": "Knowledge Unit History Id"
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Specific version to retrieve (e.g., '1.2'). If not provided, returns latest revision.",
+              "title": "Version"
+            },
+            "description": "Specific version to retrieve (e.g., '1.2'). If not provided, returns latest revision."
+          },
+          {
+            "name": "latest_approved",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Whether to return the latest revision of the knowledge unit",
+              "default": false,
+              "title": "Latest Approved"
+            },
+            "description": "Whether to return the latest revision of the knowledge unit"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FullKnowledgeUnitView"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Locked"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      },
+      "patch": {
+        "tags": [
+          "knowledge units"
+        ],
+        "summary": "Update Knowledge Unit Enpoint",
+        "description": "Update individual values of an existing knowledge unit record.\n\nOnly the provided fields will be updated.\nAny missing or `null` fields will be ignored.",
+        "operationId": "update_knowledge_unit_enpoint_ku__knowledge_unit_history_id__patch",
+        "parameters": [
+          {
+            "name": "knowledge_unit_history_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "5eb7cf5a86d9755df3a6c593",
+              "title": "Knowledge Unit History Id"
+            }
+          },
+          {
+            "name": "expected_revision_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "example": "5eb7cf5a86d9755df3a6c593"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The revision the edit was made on; 409 draft_version_mismatch when it is no longer the latest (e.g. its draft was deleted in another tab).",
+              "title": "Expected Revision Id"
+            },
+            "description": "The revision the edit was made on; 409 draft_version_mismatch when it is no longer the latest (e.g. its draft was deleted in another tab)."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeUnitUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update a Knowledge Unit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FullKnowledgeUnitView"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Locked"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/kt/": {
+      "post": {
+        "tags": [
+          "knowledge topics"
+        ],
+        "summary": "Create New Knowledge Topic",
+        "description": "Insert a new knowledge topic.\nA unique `id` will be created and provided in the response.\nWe always require a knowledge unit history id to add a new knowledge topic.",
+        "operationId": "create_new_knowledge_topic_kt__post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_new_knowledge_topic_kt__post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Add new knowledge topic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeTopic"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Locked"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      },
+      "get": {
+        "tags": [
+          "knowledge topics"
+        ],
+        "summary": "Get Kts",
+        "description": "Retrieve knowledge topics of the latest revision of a product.\nAlternatively, provide both knowledge_unit_history_id and knowledge_unit_version\nto retrieve knowledge topics for a specific knowledge unit revision.\nWarning: Retrieving all knowledge topics is possible but not recommended. Takes 1 minute for 3500 knowledge topics as a reference.\nUse the /all endpoint instead.",
+        "operationId": "get_kts_kt__get",
+        "parameters": [
+          {
+            "name": "product_history_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "5eb7cf5a86d9755df3a6c593",
+              "description": "Filter by related product ID",
+              "title": "Product History Id"
+            },
+            "description": "Filter by related product ID"
+          },
+          {
+            "name": "knowledge_unit_history_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "5eb7cf5a86d9755df3a6c593",
+              "description": "Knowledge unit history ID; must be provided with knowledge_unit_version",
+              "title": "Knowledge Unit History Id"
+            },
+            "description": "Knowledge unit history ID; must be provided with knowledge_unit_version"
+          },
+          {
+            "name": "knowledge_unit_version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Knowledge unit version string, e.g. \"1.0\"; must be provided with knowledge_unit_history_id",
+              "title": "Knowledge Unit Version"
+            },
+            "description": "Knowledge unit version string, e.g. \"1.0\"; must be provided with knowledge_unit_history_id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/KnowledgeTopic"
+                  },
+                  "title": "Response Get Kts Kt  Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Locked"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/kt/use-cases/topic-names": {
+      "get": {
+        "tags": [
+          "knowledge topics"
+        ],
+        "summary": "Get Use Case Topic Names",
+        "description": "Every topic name that belongs to any use case.\n\nServes the off-KU-screen `isTopicPartOfUseCase` check on the Frontend, where\nthere is no KU payload to read served use-case columns from.",
+        "operationId": "get_use_case_topic_names_kt_use_cases_topic_names_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Get Use Case Topic Names Kt Use Cases Topic Names Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/kt/multiple/traces": {
+      "post": {
+        "tags": [
+          "knowledge topics"
+        ],
+        "summary": "Get Multiple Knowledge Topics With Traces",
+        "description": "Retrieve multiple knowledge topics by IDs, enriched with Tracer trace links.",
+        "operationId": "get_multiple_knowledge_topics_with_traces_kt_multiple_traces_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "title": "Knowledge Topic Ids",
+                "description": "List of knowledge topic IDs"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/KnowledgeTopicWithTraces"
+                  },
+                  "type": "array",
+                  "title": "Response Get Multiple Knowledge Topics With Traces Kt Multiple Traces Post"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/kt/{knowledge_topic_id}": {
+      "get": {
+        "tags": [
+          "knowledge topics"
+        ],
+        "summary": "Get Kt",
+        "description": "A knowledge topic revision by its id. An id no revision has may be a knowledge topic\nhistory id: then its latest approved revision is returned, else its latest. A history\nid shared by two knowledge unit histories is not found.",
+        "operationId": "get_kt_kt__knowledge_topic_id__get",
+        "parameters": [
+          {
+            "name": "knowledge_topic_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "5eb7cf5a86d9755df3a6c593",
+              "title": "Knowledge Topic Id"
+            }
+          },
+          {
+            "name": "include_use_case_config",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "When true, compute and attach use_case_config (columns + completeness banner) for a multi-record use-case topic (runs a product-wide topics aggregation). Off by default so generic resolvers (e.g. Tracer) skip the cost.",
+              "default": false,
+              "title": "Include Use Case Config"
+            },
+            "description": "When true, compute and attach use_case_config (columns + completeness banner) for a multi-record use-case topic (runs a product-wide topics aggregation). Off by default so generic resolvers (e.g. Tracer) skip the cost."
+          },
+          {
+            "name": "include_risk_evaluation_matrix",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "When true, compute and attach risk_evaluation_matrix for one of the three special matrix topics (runs a product-wide records/traces computation). Off by default; None for every other topic regardless.",
+              "default": false,
+              "title": "Include Risk Evaluation Matrix"
+            },
+            "description": "When true, compute and attach risk_evaluation_matrix for one of the three special matrix topics (runs a product-wide records/traces computation). Off by default; None for every other topic regardless."
+          },
+          {
+            "name": "include_traceability_matrix",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "When true, compute and attach traceability_matrix for the 'Traceability Matrix' topic (reads the requirement records of its KU revision and their traces). Off by default; None for every other topic.",
+              "default": false,
+              "title": "Include Traceability Matrix"
+            },
+            "description": "When true, compute and attach traceability_matrix for the 'Traceability Matrix' topic (reads the requirement records of its KU revision and their traces). Off by default; None for every other topic."
+          },
+          {
+            "name": "include_risk_analysis_matrix",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "When true, compute and attach risk_analysis_matrix for the 'Risk Analysis' topic (the product's Risk Analysis matrix as a document table). Off by default; None for every other topic.",
+              "default": false,
+              "title": "Include Risk Analysis Matrix"
+            },
+            "description": "When true, compute and attach risk_analysis_matrix for the 'Risk Analysis' topic (the product's Risk Analysis matrix as a document table). Off by default; None for every other topic."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeTopicDetailResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Locked"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      },
+      "patch": {
+        "tags": [
+          "knowledge topics"
+        ],
+        "summary": "Update Knowledge Topic",
+        "description": "Update individual values of an existing knowledge topic.\n\nOnly the provided fields will be updated.\nAny missing or `null` fields will be ignored.",
+        "operationId": "update_knowledge_topic_kt__knowledge_topic_id__patch",
+        "parameters": [
+          {
+            "name": "knowledge_topic_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "5eb7cf5a86d9755df3a6c593",
+              "title": "Knowledge Topic Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeTopicUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update a KnowledgeTopic",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeTopic"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "description": "The knowledge topic was changed after the client loaded it (`expected_timestamp_last_updated` no longer matches); reload and retry"
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Locked"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/kt/versions/batch": {
+      "post": {
+        "tags": [
+          "knowledge topics"
+        ],
+        "summary": "Get every version of several knowledge topics",
+        "description": "GET /kt/{id}/versions for up to 500 ids in one call. Each id may name any revision, also a deleted one, or be a knowledge topic history id (the item keeps the requested id). Items are in request order; ids not found in the tenant, and history ids shared by two knowledge unit histories, are listed in missing_ids and do not fail the call.",
+        "operationId": "get_kt_versions_batch_kt_versions_batch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeTopicVersionsBatchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeTopicVersionsBatchResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "423": {
+            "description": "Locked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/search": {
+      "get": {
+        "tags": [
+          "search"
+        ],
+        "summary": "Word search across products, knowledge units and knowledge topics",
+        "description": "Autocomplete-style search. Matches entities where every word of the query starts some word of the name, in any order (case-insensitive): approved products, and knowledge units and topics by their latest revision, drafts included. Results are unordered. Returns only the entity id and the ids needed to build a link: a KT result carries its parent KU and product, a KU result carries its parent product.",
+        "operationId": "search_search_get",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "Words to find. Each word must start a word of the entity name, in any order.",
+              "title": "Query"
+            },
+            "description": "Words to find. Each word must start a word of the entity name, in any order."
+          },
+          {
+            "name": "entity_types",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SearchEntityType"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Optional filter — restrict results to these entity types.",
+              "title": "Entity Types"
+            },
+            "description": "Optional filter — restrict results to these entity types."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "description": "Maximum number of results.",
+              "default": 20,
+              "title": "Limit"
+            },
+            "description": "Maximum number of results."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResults"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Locked"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApprovalSignature": {
+        "properties": {
+          "signer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signer Id"
+          },
+          "signer_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signer Name"
+          },
+          "signer_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signer Email"
+          },
+          "signer_name_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signer Name Source"
+          },
+          "signed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Signed At"
+          },
+          "identity_verification": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IdentityVerification"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "meaning": {
+            "type": "string",
+            "title": "Meaning",
+            "default": "direct_approval"
+          },
+          "content_hash": {
+            "type": "string",
+            "title": "Content Hash"
+          }
+        },
+        "type": "object",
+        "required": [
+          "signed_at",
+          "content_hash"
+        ],
+        "title": "ApprovalSignature"
+      },
+      "AuditInfo": {
+        "properties": {
+          "user_id_created": {
+            "type": "string",
+            "title": "User Id Created"
+          },
+          "timestamp_created": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp Created"
+          },
+          "user_id_last_updated": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id Last Updated"
+          },
+          "timestamp_last_updated": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Last Updated"
+          },
+          "last_action": {
+            "$ref": "#/components/schemas/LastActionType"
+          },
+          "direct_approval_published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direct Approval Published At"
+          },
+          "direct_approval_published_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direct Approval Published By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id_created",
+          "timestamp_created",
+          "last_action"
+        ],
+        "title": "AuditInfo"
+      },
+      "Body_create_knowledge_unit_ku__post": {
+        "properties": {
+          "knowledge_unit": {
+            "$ref": "#/components/schemas/CreateKnowledgeBase"
+          },
+          "product_history_id": {
+            "type": "string",
+            "title": "Product History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          }
+        },
+        "type": "object",
+        "required": [
+          "knowledge_unit",
+          "product_history_id"
+        ],
+        "title": "Body_create_knowledge_unit_ku__post"
+      },
+      "Body_create_new_knowledge_topic_kt__post": {
+        "properties": {
+          "knowledge_topic": {
+            "$ref": "#/components/schemas/CreateKnowledgeTopic"
+          },
+          "knowledge_unit_history_id": {
+            "type": "string",
+            "title": "Knowledge Unit History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          }
+        },
+        "type": "object",
+        "required": [
+          "knowledge_topic",
+          "knowledge_unit_history_id"
+        ],
+        "title": "Body_create_new_knowledge_topic_kt__post"
+      },
+      "CreateKnowledgeBase": {
+        "properties": {
+          "knowledge_unit_name": {
+            "type": "string",
+            "title": "Knowledge Unit Name"
+          },
+          "is_not_editable_for_children": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Not Editable For Children",
+            "default": false
+          },
+          "parent_entity": {
+            "$ref": "#/components/schemas/ParentEntity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "knowledge_unit_name",
+          "parent_entity"
+        ],
+        "title": "CreateKnowledgeBase"
+      },
+      "CreateKnowledgeTopic": {
+        "properties": {
+          "knowledge_topic_name": {
+            "type": "string",
+            "title": "Knowledge Topic Name"
+          },
+          "knowledge_topic_schema": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Knowledge Topic Schema"
+          },
+          "related_form_id": {
+            "type": "string",
+            "title": "Related Form Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/KnowledgeTopicType"
+          },
+          "product_data_collection_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Data Collection Id"
+          },
+          "external_source": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/NoExternalSource"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ExternalSourceInfo"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "is_external",
+                  "mapping": {
+                    "false": "#/components/schemas/NoExternalSource",
+                    "true": "#/components/schemas/ExternalSourceInfo"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Source"
+          },
+          "from_existing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CreateKnowledgeTopicFromExisting"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "knowledge_topic_name",
+          "knowledge_topic_schema",
+          "related_form_id",
+          "type"
+        ],
+        "title": "CreateKnowledgeTopic"
+      },
+      "CreateKnowledgeTopicFromExisting": {
+        "properties": {
+          "kt_schema_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kt Schema Id",
+            "description": "ID of existing knowledge topic schema to copy from"
+          },
+          "kt_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kt Id",
+            "description": "ID of knowledge topic to create schema from"
+          },
+          "include_content": {
+            "type": "boolean",
+            "title": "Include Content",
+            "description": "Whether to include content in the copy",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "CreateKnowledgeTopicFromExisting",
+        "description": "Model for creating a KT from existing KT schema or KT"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "title": "Detail"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Params"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorResponseCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "ErrorResponse"
+      },
+      "ErrorResponseCode": {
+        "type": "string",
+        "enum": [
+          "not_found",
+          "conflict",
+          "read_only",
+          "validation_error",
+          "forbidden",
+          "not_authenticated",
+          "business_rule_violated",
+          "unprocessable",
+          "service_unavailable",
+          "upstream_error",
+          "internal_error",
+          "mfa_required",
+          "value_bearing_in_use",
+          "trace_sync_failed",
+          "draft_content_changed",
+          "collab_revision_gone",
+          "draft_version_mismatch",
+          "draft_delete_not_owner",
+          "draft_delete_stale_head",
+          "draft_delete_not_a_draft",
+          "draft_delete_read_only",
+          "draft_delete_in_approval",
+          "draft_delete_no_previous_version",
+          "draft_delete_approval_check_unavailable",
+          "draft_delete_concurrent_write",
+          "method_not_allowed",
+          "not_acceptable",
+          "unsupported_media_type",
+          "throttled",
+          "parse_error",
+          "service_integration_error",
+          "orchestrator_error",
+          "concurrent_write",
+          "records_copy_failed",
+          "jira_not_configured",
+          "jira_token_exchange_failed",
+          "draft_delete_parent_not_found",
+          "draft_delete_units_changed_after_commit",
+          "tracer_update_failed",
+          "step_up_required",
+          "product_family_in_use"
+        ],
+        "title": "ErrorResponseCode"
+      },
+      "ExternalSourceInfo": {
+        "properties": {
+          "is_external": {
+            "type": "string",
+            "const": "true",
+            "title": "Is External"
+          },
+          "external_source_type": {
+            "type": "string",
+            "title": "External Source Type"
+          },
+          "external_source_id": {
+            "type": "string",
+            "title": "External Source Id"
+          },
+          "metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Metadata"
+          }
+        },
+        "type": "object",
+        "required": [
+          "is_external",
+          "external_source_type",
+          "external_source_id"
+        ],
+        "title": "ExternalSourceInfo"
+      },
+      "FullKnowledgeUnitView": {
+        "properties": {
+          "knowledge_unit_name": {
+            "type": "string",
+            "title": "Knowledge Unit Name"
+          },
+          "knowledge_unit_description": {
+            "type": "string",
+            "title": "Knowledge Unit Description",
+            "default": ""
+          },
+          "parent_entity": {
+            "$ref": "#/components/schemas/ParentEntity"
+          },
+          "product_history_id": {
+            "type": "string",
+            "title": "Product History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "product_version": {
+            "type": "string",
+            "title": "Product Version",
+            "default": "0.1"
+          },
+          "source_schema_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Schema Id"
+          },
+          "knowledge_topics": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeTopic"
+            },
+            "type": "array",
+            "title": "Knowledge Topics",
+            "default": []
+          },
+          "ordered_knowledge_topics": {
+            "items": {
+              "$ref": "#/components/schemas/OrderedKnowledgeTopic"
+            },
+            "type": "array",
+            "title": "Ordered Knowledge Topics"
+          },
+          "is_not_editable_for_children": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Not Editable For Children",
+            "default": false
+          },
+          "knowledge_unit_history_id": {
+            "type": "string",
+            "title": "Knowledge Unit History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "major_version": {
+            "type": "integer",
+            "title": "Major Version"
+          },
+          "minor_version": {
+            "type": "integer",
+            "title": "Minor Version"
+          },
+          "is_latest_approved": {
+            "type": "boolean",
+            "title": "Is Latest Approved"
+          },
+          "read_only": {
+            "type": "boolean",
+            "title": "Read Only"
+          },
+          "commit_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit Message"
+          },
+          "approval_signature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalSignature"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/TenantMetadata"
+          },
+          "audit_info": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          }
+        },
+        "type": "object",
+        "required": [
+          "knowledge_unit_name",
+          "parent_entity",
+          "product_history_id",
+          "knowledge_unit_history_id",
+          "major_version",
+          "minor_version",
+          "is_latest_approved",
+          "read_only",
+          "metadata",
+          "id"
+        ],
+        "title": "FullKnowledgeUnitView"
+      },
+      "FullProductFamilyView": {
+        "properties": {
+          "_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "MongoDB document ObjectID"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "udi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Udi"
+          },
+          "udi_issuer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IssuingEntityTypeEnum"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lot_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lot Number"
+          },
+          "serial_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial Number"
+          },
+          "notified_body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notified Body"
+          },
+          "ce_certificate_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ce Certificate Number"
+          },
+          "regulatory_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regulatory Status"
+          },
+          "product_properties": {
+            "$ref": "#/components/schemas/ProductProperties"
+          },
+          "knowledge_units": {
+            "items": {
+              "$ref": "#/components/schemas/FullKnowledgeUnitView"
+            },
+            "type": "array",
+            "title": "Knowledge Units",
+            "default": []
+          },
+          "product_family_history_id": {
+            "type": "string",
+            "title": "Product Family History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "major_version": {
+            "type": "integer",
+            "title": "Major Version"
+          },
+          "minor_version": {
+            "type": "integer",
+            "title": "Minor Version"
+          },
+          "is_latest_approved": {
+            "type": "boolean",
+            "title": "Is Latest Approved"
+          },
+          "read_only": {
+            "type": "boolean",
+            "title": "Read Only"
+          },
+          "commit_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit Message"
+          },
+          "approval_signature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalSignature"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/TenantMetadata"
+          },
+          "audit_info": {
+            "$ref": "#/components/schemas/AuditInfo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "product_properties",
+          "product_family_history_id",
+          "major_version",
+          "minor_version",
+          "is_latest_approved",
+          "read_only",
+          "metadata",
+          "audit_info"
+        ],
+        "title": "FullProductFamilyView"
+      },
+      "FullProductView": {
+        "properties": {
+          "_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "MongoDB document ObjectID"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "udi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Udi"
+          },
+          "udi_issuer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IssuingEntityTypeEnum"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "udi_di": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Udi Di",
+            "default": "N/A"
+          },
+          "lot_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lot Number"
+          },
+          "serial_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial Number"
+          },
+          "notified_body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notified Body"
+          },
+          "ce_certificate_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ce Certificate Number"
+          },
+          "product_properties": {
+            "$ref": "#/components/schemas/ProductProperties"
+          },
+          "regulatory_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regulatory Status"
+          },
+          "product_context": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ProductContextQuestion"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Context"
+          },
+          "product_website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Website"
+          },
+          "product_families": {
+            "items": {
+              "$ref": "#/components/schemas/FullProductFamilyView"
+            },
+            "type": "array",
+            "title": "Product Families",
+            "default": []
+          },
+          "knowledge_units": {
+            "items": {
+              "$ref": "#/components/schemas/FullKnowledgeUnitView"
+            },
+            "type": "array",
+            "title": "Knowledge Units",
+            "default": []
+          },
+          "product_history_id": {
+            "type": "string",
+            "title": "Product History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "major_version": {
+            "type": "integer",
+            "title": "Major Version"
+          },
+          "minor_version": {
+            "type": "integer",
+            "title": "Minor Version"
+          },
+          "is_latest_approved": {
+            "type": "boolean",
+            "title": "Is Latest Approved"
+          },
+          "read_only": {
+            "type": "boolean",
+            "title": "Read Only"
+          },
+          "commit_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit Message"
+          },
+          "approval_signature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalSignature"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/TenantMetadata"
+          },
+          "audit_info": {
+            "$ref": "#/components/schemas/AuditInfo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "product_properties",
+          "product_history_id",
+          "major_version",
+          "minor_version",
+          "is_latest_approved",
+          "read_only",
+          "metadata",
+          "audit_info"
+        ],
+        "title": "FullProductView"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "IdentityVerification": {
+        "properties": {
+          "method": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Method"
+          },
+          "verified_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified At"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          },
+          "channel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Channel"
+          }
+        },
+        "type": "object",
+        "title": "IdentityVerification",
+        "description": "How the signer was verified beyond their session (AccessControl's step-up answer)."
+      },
+      "IssuingEntityTypeEnum": {
+        "type": "string",
+        "enum": [
+          "EUDAMED",
+          "GS1",
+          "IFA",
+          "HIBCC",
+          "ICCBBA"
+        ],
+        "title": "IssuingEntityTypeEnum",
+        "description": "Issuing entities of the UDI Codes.\n\nThe issuing Entities of the UDI Codes will be established by the\nEuropean Commission through implementing acts"
+      },
+      "KnowledgeTopic": {
+        "properties": {
+          "_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "MongoDB document ObjectID"
+          },
+          "knowledge_topic_name": {
+            "type": "string",
+            "title": "Knowledge Topic Name"
+          },
+          "type": {
+            "$ref": "#/components/schemas/KnowledgeTopicType"
+          },
+          "knowledge_topic_history_id": {
+            "type": "string",
+            "title": "Knowledge Topic History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "product_history_id": {
+            "type": "string",
+            "title": "Product History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "product_version": {
+            "type": "string",
+            "title": "Product Version",
+            "default": "0.1"
+          },
+          "knowledge_unit_history_id": {
+            "type": "string",
+            "title": "Knowledge Unit History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "knowledge_unit_version": {
+            "type": "string",
+            "title": "Knowledge Unit Version"
+          },
+          "knowledge_topic_schema": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Knowledge Topic Schema"
+          },
+          "source_schema_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Schema Id"
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data",
+            "default": {}
+          },
+          "cell_colors": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cell Colors"
+          },
+          "product_data_collection_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Data Collection Id"
+          },
+          "external_source": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/NoExternalSource"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ExternalSourceInfo"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "is_external",
+                  "mapping": {
+                    "false": "#/components/schemas/NoExternalSource",
+                    "true": "#/components/schemas/ExternalSourceInfo"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Source"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/TenantMetadata"
+          },
+          "audit_info": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "form_last_updated": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "content_last_updated": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "knowledge_topic_name",
+          "type",
+          "product_history_id",
+          "knowledge_unit_history_id",
+          "knowledge_unit_version",
+          "knowledge_topic_schema",
+          "metadata"
+        ],
+        "title": "KnowledgeTopic"
+      },
+      "KnowledgeTopicDetailResponse": {
+        "properties": {
+          "_id": {
+            "type": "string",
+            "title": "Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "knowledge_topic_name": {
+            "type": "string",
+            "title": "Knowledge Topic Name"
+          },
+          "type": {
+            "$ref": "#/components/schemas/KnowledgeTopicType"
+          },
+          "knowledge_topic_history_id": {
+            "type": "string",
+            "title": "Knowledge Topic History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "product_history_id": {
+            "type": "string",
+            "title": "Product History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "product_version": {
+            "type": "string",
+            "title": "Product Version"
+          },
+          "knowledge_unit_history_id": {
+            "type": "string",
+            "title": "Knowledge Unit History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "knowledge_unit_version": {
+            "type": "string",
+            "title": "Knowledge Unit Version"
+          },
+          "knowledge_topic_schema": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Knowledge Topic Schema"
+          },
+          "source_schema_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Schema Id"
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data",
+            "default": {}
+          },
+          "cell_colors": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cell Colors"
+          },
+          "product_data_collection_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Data Collection Id"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/TenantMetadata"
+          },
+          "audit_info": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "form_last_updated": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "content_last_updated": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latest_revision_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Revision Id"
+          },
+          "latest_or_latest_approved_revision_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Or Latest Approved Revision Id"
+          },
+          "knowledge_unit_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Unit Name"
+          },
+          "use_case_config": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UseCaseConfigView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk_evaluation_matrix": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiskEvaluationMatrixResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "traceability_matrix": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TraceabilityMatrixResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk_analysis_matrix": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiskAnalysisTableResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "_id",
+          "knowledge_topic_name",
+          "type",
+          "knowledge_topic_history_id",
+          "product_history_id",
+          "product_version",
+          "knowledge_unit_history_id",
+          "knowledge_unit_version",
+          "knowledge_topic_schema",
+          "metadata"
+        ],
+        "title": "KnowledgeTopicDetailResponse"
+      },
+      "KnowledgeTopicType": {
+        "type": "string",
+        "enum": [
+          "single_record",
+          "multi_record",
+          "product_data_collection"
+        ],
+        "title": "KnowledgeTopicType"
+      },
+      "KnowledgeTopicUpdate": {
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "cell_colors": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cell Colors"
+          },
+          "knowledge_topic_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Topic Name"
+          },
+          "knowledge_topic_schema": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Topic Schema"
+          },
+          "expected_timestamp_last_updated": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Timestamp Last Updated"
+          },
+          "base": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base"
+          },
+          "on_conflict": {
+            "type": "string",
+            "enum": [
+              "refuse",
+              "mine"
+            ],
+            "title": "On Conflict",
+            "default": "refuse"
+          }
+        },
+        "type": "object",
+        "title": "KnowledgeTopicUpdate",
+        "description": "Model for updating a Knowledge Topic.\n\nOnly allows updating:\n- knowledge_topic_name: The name of the knowledge topic\n- knowledge_topic_schema: The schema definition (form structure)\n- data: The actual data stored in the topic\n- cell_colors: Per-cell hex colors (Risk Acceptability Matrix)\n\nExcluded fields (immutable/system-managed):\n- knowledge_unit_history_id: Ownership relationship (immutable)\n- product_history_id: Ownership relationship (immutable)\n- type: Fundamental characteristic (immutable)\n- product_data_collection_id: Tied to type and relationships (immutable)\n- source_schema_id: Historical reference (immutable)\n- metadata: System-managed tenant metadata (immutable)\n- audit_info: System-managed audit trail (auto-updated by service)\n\nOptimistic concurrency:\n- expected_timestamp_last_updated: the `audit_info.timestamp_last_updated` the\n  client loaded. When sent (an explicit null included, for a topic that was never\n  updated) the update only applies if the stored value still matches, otherwise\n  409 — so a stale editor cannot silently overwrite a newer save. Omit it to skip\n  the check (existing integrations keep last-write-wins). Only honoured by\n  `PATCH /kt/{id}`; the copies nested in `KnowledgeUnitUpdate.knowledge_topics`\n  are not applied by the knowledge unit update at all. `expected_updated_at` is\n  accepted as the same field.\n- base: the loaded values of the fields sent. With it, a save over a newer change\n  to other fields (or other form components / data keys) is merged instead of\n  refused.\n- on_conflict: `mine` resolves conflicting fields to the sent values (the user\n  re-applies their changes after a 409); other newer changes are kept."
+      },
+      "KnowledgeTopicVersionEntry": {
+        "properties": {
+          "kt_revision_id": {
+            "type": "string",
+            "title": "Kt Revision Id"
+          },
+          "kt_history_id": {
+            "type": "string",
+            "title": "Kt History Id"
+          },
+          "kt_name": {
+            "type": "string",
+            "title": "Kt Name"
+          },
+          "ku_revision_id": {
+            "type": "string",
+            "title": "Ku Revision Id"
+          },
+          "ku_history_id": {
+            "type": "string",
+            "title": "Ku History Id"
+          },
+          "ku_version": {
+            "type": "string",
+            "title": "Ku Version"
+          },
+          "is_approved": {
+            "type": "boolean",
+            "title": "Is Approved"
+          },
+          "type": {
+            "$ref": "#/components/schemas/KnowledgeTopicType"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kt_revision_id",
+          "kt_history_id",
+          "kt_name",
+          "ku_revision_id",
+          "ku_history_id",
+          "ku_version",
+          "is_approved",
+          "type"
+        ],
+        "title": "KnowledgeTopicVersionEntry",
+        "description": "One (KU revision, KT revision) pair with version and approval status."
+      },
+      "KnowledgeTopicVersionsBatchItem": {
+        "properties": {
+          "knowledge_topic_id": {
+            "type": "string",
+            "title": "Knowledge Topic Id"
+          },
+          "knowledge_unit_history_id": {
+            "type": "string",
+            "title": "Knowledge Unit History Id"
+          },
+          "knowledge_topic_history_id": {
+            "type": "string",
+            "title": "Knowledge Topic History Id"
+          },
+          "versions": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeTopicVersionEntry"
+            },
+            "type": "array",
+            "title": "Versions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "knowledge_topic_id",
+          "knowledge_unit_history_id",
+          "knowledge_topic_history_id",
+          "versions"
+        ],
+        "title": "KnowledgeTopicVersionsBatchItem",
+        "description": "Every version of the KT that ``knowledge_topic_id`` (any revision, also a deleted one) belongs to."
+      },
+      "KnowledgeTopicVersionsBatchRequest": {
+        "properties": {
+          "knowledge_topic_ids": {
+            "items": {
+              "type": "string",
+              "example": "5eb7cf5a86d9755df3a6c593"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Knowledge Topic Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "knowledge_topic_ids"
+        ],
+        "title": "KnowledgeTopicVersionsBatchRequest"
+      },
+      "KnowledgeTopicVersionsBatchResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeTopicVersionsBatchItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "missing_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "missing_ids"
+        ],
+        "title": "KnowledgeTopicVersionsBatchResponse",
+        "description": "Items in request order; ids that do not exist in the tenant are in ``missing_ids``."
+      },
+      "KnowledgeTopicWithTraces": {
+        "properties": {
+          "_id": {
+            "type": "string",
+            "title": "Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "knowledge_topic_name": {
+            "type": "string",
+            "title": "Knowledge Topic Name"
+          },
+          "type": {
+            "$ref": "#/components/schemas/KnowledgeTopicType"
+          },
+          "knowledge_topic_history_id": {
+            "type": "string",
+            "title": "Knowledge Topic History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "product_history_id": {
+            "type": "string",
+            "title": "Product History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "product_version": {
+            "type": "string",
+            "title": "Product Version"
+          },
+          "knowledge_unit_history_id": {
+            "type": "string",
+            "title": "Knowledge Unit History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "knowledge_unit_version": {
+            "type": "string",
+            "title": "Knowledge Unit Version"
+          },
+          "knowledge_topic_schema": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Knowledge Topic Schema"
+          },
+          "source_schema_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Schema Id"
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data",
+            "default": {}
+          },
+          "cell_colors": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cell Colors"
+          },
+          "product_data_collection_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Data Collection Id"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/TenantMetadata"
+          },
+          "audit_info": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "form_last_updated": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "content_last_updated": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LastChange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latest_revision_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Revision Id"
+          },
+          "latest_or_latest_approved_revision_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Or Latest Approved Revision Id"
+          },
+          "knowledge_unit_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Unit Name"
+          },
+          "use_case_config": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UseCaseConfigView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk_evaluation_matrix": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiskEvaluationMatrixResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "traceability_matrix": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TraceabilityMatrixResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "risk_analysis_matrix": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RiskAnalysisTableResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "external_source": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/NoExternalSource"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ExternalSourceInfo"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "is_external",
+                  "mapping": {
+                    "false": "#/components/schemas/NoExternalSource",
+                    "true": "#/components/schemas/ExternalSourceInfo"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Source"
+          },
+          "traces": {
+            "items": {
+              "$ref": "#/components/schemas/TraceInfo"
+            },
+            "type": "array",
+            "title": "Traces",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "_id",
+          "knowledge_topic_name",
+          "type",
+          "knowledge_topic_history_id",
+          "product_history_id",
+          "product_version",
+          "knowledge_unit_history_id",
+          "knowledge_unit_version",
+          "knowledge_topic_schema",
+          "metadata"
+        ],
+        "title": "KnowledgeTopicWithTraces"
+      },
+      "KnowledgeUnitHistoryGroup": {
+        "properties": {
+          "knowledge_unit_history_id": {
+            "type": "string",
+            "title": "Knowledge Unit History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "latest_revision": {
+            "$ref": "#/components/schemas/KnowledgeUnitRevisionSummary"
+          },
+          "latest_approved": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KnowledgeUnitRevisionSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revisions": {
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeUnitRevisionSummary"
+            },
+            "type": "array",
+            "title": "Revisions"
+          },
+          "total_revisions": {
+            "type": "integer",
+            "title": "Total Revisions",
+            "default": 0
+          },
+          "related_product_name": {
+            "type": "string",
+            "title": "Related Product Name"
+          },
+          "parent_entity": {
+            "$ref": "#/components/schemas/ParentEntity"
+          },
+          "product_history_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product History Id"
+          },
+          "product_family_history_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Family History Id"
+          },
+          "revision_at_product_version": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KnowledgeUnitRevisionSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "knowledge_unit_history_id",
+          "name",
+          "latest_revision",
+          "related_product_name",
+          "parent_entity"
+        ],
+        "title": "KnowledgeUnitHistoryGroup",
+        "description": "A group of submission revisions with the same history_id"
+      },
+      "KnowledgeUnitRevisionSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "version_string": {
+            "type": "string",
+            "title": "Version String"
+          },
+          "is_latest_approved": {
+            "type": "boolean",
+            "title": "Is Latest Approved"
+          },
+          "read_only": {
+            "type": "boolean",
+            "title": "Read Only"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated At"
+          },
+          "created_by": {
+            "type": "string",
+            "title": "Created By"
+          },
+          "updated_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated By"
+          },
+          "commit_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit Message"
+          },
+          "direct_approval_published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direct Approval Published At"
+          },
+          "direct_approval_published_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direct Approval Published By"
+          },
+          "approval_signature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalSignature"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "version_string",
+          "is_latest_approved",
+          "read_only",
+          "created_at",
+          "created_by"
+        ],
+        "title": "KnowledgeUnitRevisionSummary",
+        "description": "Summary of a submission revision for listing purposes"
+      },
+      "KnowledgeUnitUpdate": {
+        "properties": {
+          "expected_updated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Updated At",
+            "description": "The `audit_info.timestamp_last_updated` the client loaded (null for an object never updated). When sent, a save over a newer change answers 409 `edit_conflict` instead of overwriting it. Omit to keep last-write-wins."
+          },
+          "base": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base",
+            "description": "The loaded values of the fields being sent. With it, a save over a newer change that touched other fields (or other items of a list) is merged instead of refused."
+          },
+          "on_conflict": {
+            "type": "string",
+            "enum": [
+              "refuse",
+              "mine"
+            ],
+            "title": "On Conflict",
+            "description": "`mine` resolves conflicting fields to the sent values (the user chose to re-apply their changes after a 409); non-conflicting newer changes are kept.",
+            "default": "refuse"
+          },
+          "knowledge_unit_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Unit Name"
+          },
+          "knowledge_unit_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Unit Description"
+          },
+          "knowledge_topics": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/KnowledgeTopicUpdate"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Topics"
+          },
+          "is_not_editable_for_children": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Not Editable For Children",
+            "default": false
+          },
+          "parent_entity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Entity"
+          },
+          "external_source": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/NoExternalSource"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ExternalSourceInfo"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "is_external",
+                  "mapping": {
+                    "false": "#/components/schemas/NoExternalSource",
+                    "true": "#/components/schemas/ExternalSourceInfo"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "External Source"
+          }
+        },
+        "type": "object",
+        "title": "KnowledgeUnitUpdate"
+      },
+      "LastActionType": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated",
+          "published"
+        ],
+        "title": "LastActionType"
+      },
+      "LastChange": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "title": "User Id"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "timestamp"
+        ],
+        "title": "LastChange",
+        "description": "Who changed a part of an object (its form or its content), and when."
+      },
+      "NoExternalSource": {
+        "properties": {
+          "is_external": {
+            "type": "string",
+            "const": "false",
+            "title": "Is External",
+            "default": "false"
+          }
+        },
+        "type": "object",
+        "title": "NoExternalSource"
+      },
+      "OrderedKnowledgeTopic": {
+        "properties": {
+          "knowledge_topic_id": {
+            "type": "string",
+            "title": "Knowledge Topic Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "index": {
+            "type": "integer",
+            "title": "Index"
+          }
+        },
+        "type": "object",
+        "required": [
+          "knowledge_topic_id",
+          "index"
+        ],
+        "title": "OrderedKnowledgeTopic"
+      },
+      "ParentEntity": {
+        "type": "string",
+        "enum": [
+          "PRODUCT",
+          "PRODUCT_FAMILY"
+        ],
+        "title": "ParentEntity"
+      },
+      "ProbabilityAxisEntry": {
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "title": "Record Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record_id",
+          "label"
+        ],
+        "title": "ProbabilityAxisEntry"
+      },
+      "ProductCollection": {
+        "properties": {
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/FullProductView"
+            },
+            "type": "array",
+            "title": "Products"
+          }
+        },
+        "type": "object",
+        "required": [
+          "products"
+        ],
+        "title": "ProductCollection"
+      },
+      "ProductContextQuestion": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "answer": {
+            "type": "string",
+            "title": "Answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "answer"
+        ],
+        "title": "ProductContextQuestion"
+      },
+      "ProductProperties": {
+        "properties": {
+          "regulation": {
+            "$ref": "#/components/schemas/Regulation"
+          },
+          "risk_class": {
+            "$ref": "#/components/schemas/RiskClass"
+          },
+          "sterile": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sterile"
+          },
+          "reusable": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Reusable"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "measurement": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Measurement"
+          },
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active"
+          },
+          "invasive": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invasive"
+          },
+          "implantable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Implantable"
+          },
+          "medicinal_product": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Medicinal Product"
+          },
+          "software": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Software"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "NoSoftware"
+          },
+          "software_class": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SoftwareClass"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "NoSoftware"
+          },
+          "biocompatibility": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Biocompatibility"
+          },
+          "clinical_evaluation": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clinical Evaluation"
+          },
+          "performance_evaluation": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Performance Evaluation"
+          },
+          "reprocessing": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reprocessing"
+          },
+          "reagents": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reagents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "regulation",
+          "risk_class"
+        ],
+        "title": "ProductProperties"
+      },
+      "Regulation": {
+        "type": "string",
+        "enum": [
+          "MDR",
+          "IVDR",
+          "Other"
+        ],
+        "title": "Regulation"
+      },
+      "Reusable": {
+        "type": "string",
+        "enum": [
+          "Surgical Reusable Instrument",
+          "Other",
+          "Single Use"
+        ],
+        "title": "Reusable"
+      },
+      "RiskAnalysisTableCell": {
+        "properties": {
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/RiskAnalysisTableRecord"
+            },
+            "type": "array",
+            "title": "Records",
+            "default": []
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "continues": {
+            "type": "boolean",
+            "title": "Continues",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "RiskAnalysisTableCell"
+      },
+      "RiskAnalysisTableColumn": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "header": {
+            "type": "string",
+            "title": "Header"
+          },
+          "topic": {
+            "type": "string",
+            "title": "Topic"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "header",
+          "topic"
+        ],
+        "title": "RiskAnalysisTableColumn"
+      },
+      "RiskAnalysisTableRecord": {
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "title": "Record Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record_id",
+          "name"
+        ],
+        "title": "RiskAnalysisTableRecord"
+      },
+      "RiskAnalysisTableResponse": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "risk_analysis",
+            "title": "Kind",
+            "default": "risk_analysis"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/RiskAnalysisTableColumn"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RiskAnalysisTableRow"
+            },
+            "type": "array",
+            "title": "Rows",
+            "default": []
+          },
+          "total_rows": {
+            "type": "integer",
+            "title": "Total Rows",
+            "default": 0
+          },
+          "rows_truncated": {
+            "type": "boolean",
+            "title": "Rows Truncated",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "columns"
+        ],
+        "title": "RiskAnalysisTableResponse"
+      },
+      "RiskAnalysisTableRow": {
+        "properties": {
+          "group_index": {
+            "type": "integer",
+            "title": "Group Index"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/RiskAnalysisTableCell"
+            },
+            "type": "array",
+            "title": "Cells"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_index",
+          "cells"
+        ],
+        "title": "RiskAnalysisTableRow"
+      },
+      "RiskClass": {
+        "type": "string",
+        "enum": [
+          "I",
+          "IIa",
+          "IIb",
+          "III",
+          "A",
+          "B",
+          "C",
+          "D",
+          "Other"
+        ],
+        "title": "RiskClass"
+      },
+      "RiskEvaluationMatrixResponse": {
+        "properties": {
+          "matrix_type": {
+            "type": "string",
+            "enum": [
+              "risk",
+              "residual",
+              "acceptability"
+            ],
+            "title": "Matrix Type"
+          },
+          "probability_axis": {
+            "items": {
+              "$ref": "#/components/schemas/ProbabilityAxisEntry"
+            },
+            "type": "array",
+            "title": "Probability Axis",
+            "default": []
+          },
+          "severity_axis": {
+            "items": {
+              "$ref": "#/components/schemas/SeverityAxisEntry"
+            },
+            "type": "array",
+            "title": "Severity Axis",
+            "default": []
+          },
+          "cells": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/RiskMatrixCell"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Cells",
+            "default": []
+          },
+          "unclassified": {
+            "items": {
+              "$ref": "#/components/schemas/UnclassifiedRecord"
+            },
+            "type": "array",
+            "title": "Unclassified",
+            "default": []
+          },
+          "unclassified_count": {
+            "type": "integer",
+            "title": "Unclassified Count",
+            "readOnly": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "matrix_type",
+          "unclassified_count"
+        ],
+        "title": "RiskEvaluationMatrixResponse"
+      },
+      "RiskMatrixCell": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "default": 0
+          },
+          "risk_record_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Risk Record Ids",
+            "default": []
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          }
+        },
+        "type": "object",
+        "title": "RiskMatrixCell"
+      },
+      "SearchEntityType": {
+        "type": "string",
+        "enum": [
+          "PRODUCT",
+          "KNOWLEDGE_UNIT",
+          "KNOWLEDGE_TOPIC"
+        ],
+        "title": "SearchEntityType"
+      },
+      "SearchResultItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "type": {
+            "$ref": "#/components/schemas/SearchEntityType"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "product_history_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product History Id"
+          },
+          "knowledge_unit_history_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Knowledge Unit History Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "name"
+        ],
+        "title": "SearchResultItem",
+        "description": "A single search hit — only the id and the info needed to build a link."
+      },
+      "SearchResults": {
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/SearchResultItem"
+            },
+            "type": "array",
+            "title": "Results"
+          }
+        },
+        "type": "object",
+        "required": [
+          "results"
+        ],
+        "title": "SearchResults"
+      },
+      "SeverityAxisEntry": {
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "title": "Record Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record_id",
+          "label"
+        ],
+        "title": "SeverityAxisEntry"
+      },
+      "SlimKnowledgeUnitRef": {
+        "properties": {
+          "_id": {
+            "type": "string",
+            "title": "Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_id"
+        ],
+        "title": "SlimKnowledgeUnitRef",
+        "description": "Minimal knowledge-unit reference: only the id, so callers can determine count."
+      },
+      "SlimProductCollection": {
+        "properties": {
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/SlimProductView"
+            },
+            "type": "array",
+            "title": "Products"
+          }
+        },
+        "type": "object",
+        "required": [
+          "products"
+        ],
+        "title": "SlimProductCollection"
+      },
+      "SlimProductFamilyRef": {
+        "properties": {
+          "_id": {
+            "type": "string",
+            "title": "Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "product_family_history_id": {
+            "type": "string",
+            "title": "Product Family History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "_id",
+          "product_family_history_id",
+          "name"
+        ],
+        "title": "SlimProductFamilyRef",
+        "description": "Minimal product-family reference: only identity fields, no nested data."
+      },
+      "SlimProductView": {
+        "properties": {
+          "_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "MongoDB document ObjectID"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "udi": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Udi"
+          },
+          "udi_issuer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/IssuingEntityTypeEnum"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "udi_di": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Udi Di",
+            "default": "N/A"
+          },
+          "lot_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lot Number"
+          },
+          "serial_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Serial Number"
+          },
+          "notified_body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notified Body"
+          },
+          "ce_certificate_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ce Certificate Number"
+          },
+          "product_properties": {
+            "$ref": "#/components/schemas/ProductProperties"
+          },
+          "regulatory_status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regulatory Status"
+          },
+          "product_context": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ProductContextQuestion"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Context"
+          },
+          "product_website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Website"
+          },
+          "product_families": {
+            "items": {
+              "$ref": "#/components/schemas/SlimProductFamilyRef"
+            },
+            "type": "array",
+            "title": "Product Families"
+          },
+          "knowledge_units": {
+            "items": {
+              "$ref": "#/components/schemas/SlimKnowledgeUnitRef"
+            },
+            "type": "array",
+            "title": "Knowledge Units"
+          },
+          "product_history_id": {
+            "type": "string",
+            "title": "Product History Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "major_version": {
+            "type": "integer",
+            "title": "Major Version"
+          },
+          "minor_version": {
+            "type": "integer",
+            "title": "Minor Version"
+          },
+          "is_latest_approved": {
+            "type": "boolean",
+            "title": "Is Latest Approved"
+          },
+          "read_only": {
+            "type": "boolean",
+            "title": "Read Only"
+          },
+          "commit_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Commit Message"
+          },
+          "approval_signature": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalSignature"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/TenantMetadata"
+          },
+          "audit_info": {
+            "$ref": "#/components/schemas/AuditInfo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "product_properties",
+          "product_history_id",
+          "major_version",
+          "minor_version",
+          "is_latest_approved",
+          "read_only",
+          "metadata",
+          "audit_info"
+        ],
+        "title": "SlimProductView",
+        "description": "Lightweight product view for list endpoints.\n\nknowledge_units are returned as id-only stubs so callers can determine the\ncount without fetching full KU/KT data.\nproduct_families are returned as shallow refs (id + history id only)."
+      },
+      "Software": {
+        "type": "string",
+        "enum": [
+          "NoSoftware",
+          "Software Only",
+          "Embedded"
+        ],
+        "title": "Software"
+      },
+      "SoftwareClass": {
+        "type": "string",
+        "enum": [
+          "NoSoftware",
+          "A",
+          "B",
+          "C"
+        ],
+        "title": "SoftwareClass"
+      },
+      "TenantMetadata": {
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "title": "Tenant Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tenant_id"
+        ],
+        "title": "TenantMetadata"
+      },
+      "TraceInfo": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "target": {
+            "type": "string",
+            "title": "Target"
+          },
+          "relation_type": {
+            "type": "string",
+            "title": "Relation Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "target",
+          "relation_type"
+        ],
+        "title": "TraceInfo",
+        "description": "Slim trace edge returned alongside a KT overview."
+      },
+      "TraceabilityMatrixCell": {
+        "properties": {
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/TraceabilityMatrixRecord"
+            },
+            "type": "array",
+            "title": "Records",
+            "default": []
+          },
+          "continues": {
+            "type": "boolean",
+            "title": "Continues",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "TraceabilityMatrixCell"
+      },
+      "TraceabilityMatrixColumn": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "header": {
+            "type": "string",
+            "title": "Header"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "header"
+        ],
+        "title": "TraceabilityMatrixColumn"
+      },
+      "TraceabilityMatrixRecord": {
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "title": "Record Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record_id",
+          "name"
+        ],
+        "title": "TraceabilityMatrixRecord"
+      },
+      "TraceabilityMatrixResponse": {
+        "properties": {
+          "variant": {
+            "type": "string",
+            "enum": [
+              "requirements",
+              "requirements_legacy"
+            ],
+            "title": "Variant"
+          },
+          "merged": {
+            "type": "boolean",
+            "title": "Merged"
+          },
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/TraceabilityMatrixColumn"
+            },
+            "type": "array",
+            "title": "Columns"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/TraceabilityMatrixRow"
+            },
+            "type": "array",
+            "title": "Rows",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "variant",
+          "merged",
+          "columns"
+        ],
+        "title": "TraceabilityMatrixResponse"
+      },
+      "TraceabilityMatrixRow": {
+        "properties": {
+          "group_index": {
+            "type": "integer",
+            "title": "Group Index"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/TraceabilityMatrixCell"
+            },
+            "type": "array",
+            "title": "Cells"
+          }
+        },
+        "type": "object",
+        "required": [
+          "group_index",
+          "cells"
+        ],
+        "title": "TraceabilityMatrixRow"
+      },
+      "UnclassifiedRecord": {
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "title": "Record Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "no_cell",
+              "multiple_cells"
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "record_id",
+          "name",
+          "reason"
+        ],
+        "title": "UnclassifiedRecord"
+      },
+      "UseCaseAdditionalFieldView": {
+        "properties": {
+          "header": {
+            "type": "string",
+            "title": "Header"
+          },
+          "certhub_key": {
+            "type": "string",
+            "title": "Certhub Key"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "via_topic_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Via Topic Name"
+          },
+          "via_topic_history_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Via Topic History Id"
+          },
+          "fallback_certhub_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallback Certhub Key"
+          }
+        },
+        "type": "object",
+        "required": [
+          "header",
+          "certhub_key",
+          "field"
+        ],
+        "title": "UseCaseAdditionalFieldView",
+        "description": "One extra column on a purple trace column, read off the traced record."
+      },
+      "UseCaseAvailableRelation": {
+        "properties": {
+          "relation_name": {
+            "type": "string",
+            "title": "Relation Name"
+          },
+          "target_knowledge_topic": {
+            "type": "string",
+            "title": "Target Knowledge Topic"
+          }
+        },
+        "type": "object",
+        "required": [
+          "relation_name",
+          "target_knowledge_topic"
+        ],
+        "title": "UseCaseAvailableRelation"
+      },
+      "UseCaseColumnView": {
+        "properties": {
+          "relation_name": {
+            "type": "string",
+            "title": "Relation Name"
+          },
+          "target_knowledge_topic_name": {
+            "type": "string",
+            "title": "Target Knowledge Topic Name"
+          },
+          "target_knowledge_topic_history_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Knowledge Topic History Id"
+          },
+          "allow_multiple": {
+            "type": "boolean",
+            "title": "Allow Multiple",
+            "default": false
+          },
+          "bidirection": {
+            "type": "boolean",
+            "title": "Bidirection"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field",
+            "default": ""
+          },
+          "additional_field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Additional Field"
+          },
+          "additional_field_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Additional Field Key"
+          },
+          "additional_fields": {
+            "items": {
+              "$ref": "#/components/schemas/UseCaseAdditionalFieldView"
+            },
+            "type": "array",
+            "title": "Additional Fields",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "relation_name",
+          "target_knowledge_topic_name",
+          "bidirection"
+        ],
+        "title": "UseCaseColumnView",
+        "description": "One purple trace column, with its target topic resolved to a history_id."
+      },
+      "UseCaseConfigView": {
+        "properties": {
+          "columns": {
+            "items": {
+              "$ref": "#/components/schemas/UseCaseColumnView"
+            },
+            "type": "array",
+            "title": "Columns",
+            "default": []
+          },
+          "status": {
+            "items": {
+              "$ref": "#/components/schemas/UseCaseStatusView"
+            },
+            "type": "array",
+            "title": "Status",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "UseCaseConfigView",
+        "description": "Bundled use-case enrichment for one KT: the purple trace columns plus the\ncompleteness-banner status, grouped under a single field on the KT response.\n\nGrouping (rather than two sibling fields) keeps future additions — ordering,\nvalidation rules, etc. — from growing the top-level KT shape. Present only for\nmulti_record topics that belong to a use case; None otherwise."
+      },
+      "UseCaseDuplicateTopic": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "count"
+        ],
+        "title": "UseCaseDuplicateTopic"
+      },
+      "UseCaseStatusView": {
+        "properties": {
+          "use_case_name": {
+            "type": "string",
+            "title": "Use Case Name"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "complete",
+              "incomplete",
+              "duplicate"
+            ],
+            "title": "Status"
+          },
+          "missing_topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Topics",
+            "default": []
+          },
+          "duplicate_topics": {
+            "items": {
+              "$ref": "#/components/schemas/UseCaseDuplicateTopic"
+            },
+            "type": "array",
+            "title": "Duplicate Topics",
+            "default": []
+          },
+          "available_topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Available Topics",
+            "default": []
+          },
+          "required_topics": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required Topics",
+            "default": []
+          },
+          "available_relations": {
+            "items": {
+              "$ref": "#/components/schemas/UseCaseAvailableRelation"
+            },
+            "type": "array",
+            "title": "Available Relations",
+            "default": []
+          },
+          "is_valid": {
+            "type": "boolean",
+            "title": "Is Valid"
+          },
+          "show_banner": {
+            "type": "boolean",
+            "title": "Show Banner"
+          }
+        },
+        "type": "object",
+        "required": [
+          "use_case_name",
+          "status",
+          "is_valid",
+          "show_banner"
+        ],
+        "title": "UseCaseStatusView",
+        "description": "Pre-computed completeness banner for one use case the topic belongs to."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ]
+}

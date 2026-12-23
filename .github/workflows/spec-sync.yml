@@ -1,0 +1,91 @@
+name: Spec sync
+
+# Weekdays (after certhub-python's schema sync) and on demand: copy the public OpenAPI
+# documents from certhub-python main (`make update`), regenerate and, when anything
+# changed, open or refresh one PR `chore: regenerate from certhub-python specs`.
+# certhub-python is the one place the public spec is kept; nothing here changes without
+# review, and the PR runs CI.
+#
+# The PR comes from the maintenance app (the org-wide bot), not GITHUB_TOKEN, which would
+# not trigger CI; its commit is made through GitHub (scripts/signed_commit.py), so it is
+# signed. Needs the org secrets MAINTENANCE_APP_ID / MAINTENANCE_PRIVATE_KEY visible to
+# this repo and the app installed on certhub-go and certhub-python (private).
+
+on:
+  schedule:
+    - cron: "13 5 * * 1-5"
+  workflow_dispatch:
+  repository_dispatch:
+    types: [specs-changed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spec-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BRANCH: chore/spec-sync
+    steps:
+      - name: GitHub App token (maintenance)
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.MAINTENANCE_APP_ID }}
+          private-key: ${{ secrets.MAINTENANCE_PRIVATE_KEY }}
+          owner: CertHubCode
+          repositories: certhub-go,certhub-python
+
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: certhub-python (main)
+        uses: actions/checkout@v4
+        with:
+          repository: CertHubCode/certhub-python
+          ref: main
+          path: _certhub-python
+          token: ${{ steps.app-token.outputs.token }}
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/go.mod
+          cache-dependency-path: tools/go.sum
+
+      - name: Copy the specs and regenerate
+        run: make update PYTHON=_certhub-python
+
+      - name: Changed?
+        id: diff
+        run: |
+          if git diff --quiet -- specs api apis_gen.go && [ -z "$(git ls-files --others --exclude-standard -- specs api)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "Specs unchanged."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git --no-pager diff --stat -- specs
+          fi
+
+      - name: Open or refresh the PR
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          set -euo pipefail
+          SOURCE="$(cat specs/SOURCE)"
+          STAT="$(git --no-pager diff --stat -- specs)"
+          python3 scripts/signed_commit.py --repo "$GITHUB_REPOSITORY" --branch "$BRANCH" \
+            --message "chore: regenerate from certhub-python specs (${SOURCE:0:7})" specs api apis_gen.go
+          BODY="$(printf 'The public OpenAPI documents in certhub-python changed (now at CertHubCode/certhub-python@%s); this regenerates the Go clients.\n\nReview the diff: a removed operation or field is a breaking change for customers (raise the minor version, note it in CHANGELOG.md). Port changes to the Python workflows (snapshot, connect, upsert) in the same release.\n\n```\n%s\n```\n\nOpened by `.github/workflows/spec-sync.yml`.' "$SOURCE" "$STAT")"
+          if gh pr view "$BRANCH" --json state -q .state 2>/dev/null | grep -q OPEN; then
+            gh pr edit "$BRANCH" --body "$BODY"
+          else
+            gh pr create --base main --head "$BRANCH" --title "chore: regenerate from certhub-python specs" --label no-ticket --body "$BODY" \
+              || gh pr create --base main --head "$BRANCH" --title "chore: regenerate from certhub-python specs" --body "$BODY"
+          fi
