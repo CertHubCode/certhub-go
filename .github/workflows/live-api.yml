@@ -1,0 +1,67 @@
+name: Live API tests
+
+# live_test.go against a real environment: does the deployed public API still do what
+# the SDK says? Nightly on dev (read and write in the test product, cleaned up), by hand,
+# and from release.yml before a release.
+#
+# Repository secrets (the same names as in certhub-python; a dedicated test user, never
+# a person's key):
+#   SDK_CONFORMANCE_API_KEY_DEV      API key
+#   SDK_CONFORMANCE_PRODUCT_ID_DEV   history ID of the test product that user can read
+
+on:
+  schedule:
+    - cron: "37 4 * * *"
+  workflow_dispatch:
+    inputs:
+      write:
+        description: Also run the write tests (test product only)
+        type: boolean
+        default: true
+  workflow_call:
+    inputs:
+      write:
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  conformance:
+    name: API conformance (dev)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+
+      # Nightly, missing secrets skip with a warning; a release or a dispatch fails on them.
+      - name: Credentials set?
+        id: creds
+        env:
+          EVENT: ${{ github.event_name }}
+          KEY: ${{ secrets.SDK_CONFORMANCE_API_KEY_DEV }}
+          PRODUCT: ${{ secrets.SDK_CONFORMANCE_PRODUCT_ID_DEV }}
+        run: |
+          if [ -n "$KEY" ] && [ -n "$PRODUCT" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$EVENT" = "schedule" ]; then
+            echo "::warning::SDK_CONFORMANCE_API_KEY_DEV / SDK_CONFORMANCE_PRODUCT_ID_DEV are not set: skipped"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "::error::SDK_CONFORMANCE_API_KEY_DEV / SDK_CONFORMANCE_PRODUCT_ID_DEV are not set"
+          exit 1
+
+      # The key only ever reaches this step's environment.
+      - name: Live tests
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          CERTHUB_LIVE: "1"
+          CERTHUB_ENVIRONMENT: dev
+          CERTHUB_API_KEY: ${{ secrets.SDK_CONFORMANCE_API_KEY_DEV }}
+          CERTHUB_LIVE_PRODUCT_ID: ${{ secrets.SDK_CONFORMANCE_PRODUCT_ID_DEV }}
+          CERTHUB_LIVE_WRITE: ${{ (github.event_name == 'schedule' || inputs.write) && '1' || '0' }}
+        run: go test -run Live -v -count=1 .

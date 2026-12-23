@@ -1,0 +1,74 @@
+# The public CertHub APIs the SDK is generated from. One entry = one generated API:
+#
+#   schemas/<name>.json             the public part of the API (x-public operations only), committed
+#   src/certhub/_generated/<name>/  models.py (Pydantic) + api.py (one method per operation)
+#   ch.api.<name>                   the generated client, on the SDK's transport (key, retries, errors)
+#
+# Add an API: add an entry, run `make update API=<name>`, commit schemas/ and src/.
+#
+#   url   the OpenAPI document on prod: what customers call is what the SDK is built from
+#   host  the host label in https://<host>.<environment>.certhub-containers.containers.certhub.tech
+#   class the name of the generated client class
+#
+# [<name>.names] renames generated methods: operationId = "method_name". Without an
+# entry, a method is named after FastAPI's operationId minus its path-and-method suffix
+# (read_record_records__id__get -> read_record).
+
+[techdoc]
+url = "https://techdoc.prod.certhub-containers.containers.certhub.tech/openapi.json"
+host = "techdoc"
+class = "TechDocApi"
+# x-public on prod but not usable with an API key yet: TechDoc reads Tracer's
+# GET /traces/list with the caller's key, and that route is not public (403).
+exclude = ["get_risk_analysis_matrix_risk_analysis_matrix_get"]
+
+[techdoc.names]
+get_ku_with_topics_by_version_or_latest_ku__knowledge_unit_history_id__get = "get_knowledge_unit"
+get_all_knowledge_units_histories_ku__get = "list_knowledge_units"
+create_knowledge_unit_ku__post = "create_knowledge_unit"
+update_knowledge_unit_enpoint_ku__knowledge_unit_history_id__patch = "update_knowledge_unit"
+get_kts_kt__get = "list_knowledge_topics"
+get_kt_kt__knowledge_topic_id__get = "get_knowledge_topic"
+create_new_knowledge_topic_kt__post = "create_knowledge_topic"
+update_knowledge_topic_kt__knowledge_topic_id__patch = "update_knowledge_topic"
+get_multiple_knowledge_topics_with_traces_kt_multiple_traces_post = "get_knowledge_topics_with_traces"
+list_latest_products_revisions_for_all_products_products__get = "list_products"
+get_specific_product_revision_by_history_id_and_version_products__product_history_id__get = "get_product"
+
+[records]
+url = "https://records.prod.certhub-containers.containers.certhub.tech/openapi.json"
+host = "records"
+class = "RecordsApi"
+
+[records.names]
+bulk_fetch_records_by_ids_endpoint_records_bulk_fetch_by_ids_post = "bulk_fetch_records"
+
+[tracer]
+url = "https://tracer.prod.certhub-containers.containers.certhub.tech/openapi.json"
+host = "tracer"
+class = "TracerApi"
+
+[documents]
+url = "https://documents.prod.certhub-containers.containers.certhub.tech/openapi.json"
+host = "documents"
+class = "DocumentsApi"
+
+[asset_management]
+# Files and images (upload, download, tags) and the citations of a knowledge topic: which
+# files and passages it was filled from.
+url = "https://assetmanagement.prod.certhub-containers.containers.certhub.tech/openapi.json"
+host = "assetmanagement"
+class = "AssetManagementApi"
+
+[qms]
+# SOPs and work instructions, read-only (Django REST, drf-spectacular schema).
+url = "https://qms.prod.certhub-containers.containers.certhub.tech/schema?format=json"
+host = "qms"
+class = "QmsApi"
+
+[qms.names]
+sop_retrieve = "get_sop"
+sop_draft_retrieve = "get_sop_draft"
+workinstruction_list = "list_work_instructions"
+workinstruction_retrieve = "get_work_instruction"
+workinstruction_draft_retrieve = "get_work_instruction_draft"

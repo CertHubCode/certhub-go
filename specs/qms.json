@@ -1,0 +1,1374 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "CertHub Project API",
+    "version": "1.13.0",
+    "description": "API for the Django Service"
+  },
+  "paths": {
+    "/api/sop/": {
+      "get": {
+        "operationId": "list_sops",
+        "description": "This endpoint returns a list of SOPs with essential preview information using the `SopPreviewSerializer`. Archived SOPs are left out unless `include_archived=true` or `ids` is given.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "category",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ids",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "description": "Multiple values may be separated by commas.",
+            "explode": false,
+            "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "include_archived",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Include archived objects (default: left out). An `ids` lookup always includes them."
+          },
+          {
+            "in": "query",
+            "name": "section",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "tags": [
+          "sop"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SopPreview"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/api/sop-draft/{id}/": {
+      "get": {
+        "operationId": "sop_draft_retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this sop draft.",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Version number of the Sop Draft instance to retrieve"
+          }
+        ],
+        "tags": [
+          "sop-draft"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SopDraft"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/api/sop/{id}/": {
+      "get": {
+        "operationId": "sop_retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this sop.",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Version number of the Sop instance to retrieve"
+          }
+        ],
+        "tags": [
+          "sop"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sop"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/api/workinstruction/": {
+      "get": {
+        "operationId": "workinstruction_list",
+        "description": "Archived work instructions are left out unless `include_archived=true` or `ids` is given.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "ids",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "description": "Multiple values may be separated by commas.",
+            "explode": false,
+            "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "include_archived",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Include archived objects (default: left out). An `ids` lookup always includes them."
+          }
+        ],
+        "tags": [
+          "workinstruction"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WorkinstructionOverview"
+                  }
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/api/workinstruction-draft/{id}/": {
+      "get": {
+        "operationId": "workinstruction_draft_retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this work instruction draft.",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Version number of the work instruction draft to retrieve"
+          }
+        ],
+        "tags": [
+          "workinstruction"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkinstructionDraft"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/api/workinstruction/{id}/": {
+      "get": {
+        "operationId": "workinstruction_retrieve",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "A unique integer value identifying this workinstruction.",
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "version",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Version number of the work instruction to retrieve"
+          }
+        ],
+        "tags": [
+          "workinstruction"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkinstructionDetails"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "x-public": true
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ArchiveState": {
+        "type": "object",
+        "description": "The ``archived`` field of a SOP or work instruction: its open archive, else null.",
+        "properties": {
+          "archived_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "archived_by": {
+            "type": "string",
+            "readOnly": true
+          },
+          "archive_reason": {
+            "type": "string",
+            "readOnly": true
+          },
+          "archived_version": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "archive_reason",
+          "archived_at",
+          "archived_by",
+          "archived_version"
+        ]
+      },
+      "ConventionsDates": {
+        "type": "object",
+        "properties": {
+          "date_format": {
+            "type": "string"
+          },
+          "datetime_format": {
+            "type": "string"
+          },
+          "time_zone": {
+            "type": "string"
+          },
+          "show_time_zone": {
+            "type": "boolean"
+          },
+          "resolved": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ResolvedFormat"
+            }
+          }
+        },
+        "required": [
+          "date_format",
+          "datetime_format",
+          "resolved",
+          "show_time_zone",
+          "time_zone"
+        ]
+      },
+      "ConventionsDocumentNames": {
+        "type": "object",
+        "properties": {
+          "pattern": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pattern"
+        ]
+      },
+      "ConventionsSnapshot": {
+        "type": "object",
+        "description": "The tenant's conventions as they were when the approval process started:\nwhat renders the approved record (dates, document name). Frozen: a later\nchange in AccessControl never reaches it, and nothing writes it after the start.\n\n``source`` is \"tenant\" (read from AccessControl) or \"legacy-default\" (the read\nfailed, so ``standard`` legacy-v1 was used). Processes started before the\nsnapshot existed have none; readers render them with legacy-v1.",
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "description": "Version of the conventions document shape. Known: 1."
+          },
+          "source": {
+            "type": "string",
+            "description": "Where the conventions came from. Known: \"tenant\" (read from AccessControl), \"legacy-default\" (the read failed, the pinned standard was used)."
+          },
+          "standard": {
+            "type": "string",
+            "nullable": true,
+            "description": "The pinned standard used instead of the tenant's conventions; null for source \"tenant\". Known: \"legacy-v1\"."
+          },
+          "dates": {
+            "$ref": "#/components/schemas/ConventionsDates"
+          },
+          "document_names": {
+            "$ref": "#/components/schemas/ConventionsDocumentNames"
+          },
+          "conventions_effective_from": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "conventions_updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "dates",
+          "document_names",
+          "fetched_at",
+          "schema_version",
+          "source"
+        ]
+      },
+      "ResolvedFormat": {
+        "type": "object",
+        "description": "One date preset in both forms AccessControl publishes: Python ``strftime``\n(Renderer) and dayjs (Frontend).",
+        "properties": {
+          "strftime": {
+            "type": "string"
+          },
+          "dayjs": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "dayjs",
+          "strftime"
+        ]
+      },
+      "Sop": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "auto_publish": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "abbreviation": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "xml": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "formal_reviewer": {
+            "type": "string"
+          },
+          "reviewers": {},
+          "linked_background_information": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SopBackground"
+            }
+          },
+          "version": {
+            "type": "string",
+            "readOnly": true
+          },
+          "state": {
+            "$ref": "#/components/schemas/StateEnum"
+          },
+          "created_by": {
+            "type": "string",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_updated_by": {
+            "type": "string",
+            "readOnly": true
+          },
+          "direct_approval_published_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "direct_approval_published_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "approval_signature": {
+            "readOnly": true,
+            "nullable": true
+          },
+          "conventions_snapshot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConventionsSnapshot"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true
+          },
+          "archived": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ArchiveState"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "required": [
+          "approval_signature",
+          "archived",
+          "conventions_snapshot",
+          "created_at",
+          "created_by",
+          "id",
+          "last_updated_at",
+          "last_updated_by",
+          "name",
+          "version"
+        ]
+      },
+      "SopBackground": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "id",
+          "topic"
+        ]
+      },
+      "SopDraft": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "category": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "linked_background_information": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SopBackground"
+            }
+          },
+          "version": {
+            "type": "string",
+            "readOnly": true
+          },
+          "created_by": {
+            "type": "string",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_updated_by": {
+            "type": "string",
+            "readOnly": true
+          },
+          "base_sop": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Sop"
+              }
+            ],
+            "readOnly": true
+          },
+          "conventions_snapshot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConventionsSnapshot"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true
+          },
+          "author": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "formal_reviewer": {
+            "type": "string"
+          },
+          "reviewers": {},
+          "name": {
+            "type": "string"
+          },
+          "abbreviation": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/StateEnum"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "xml": {
+            "type": "string"
+          },
+          "auto_publish": {
+            "type": "boolean"
+          },
+          "glossary": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "linked_sop": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "base_sop",
+          "conventions_snapshot",
+          "created_at",
+          "created_by",
+          "id",
+          "last_updated_at",
+          "last_updated_by",
+          "name",
+          "version"
+        ]
+      },
+      "SopDraftPreview": {
+        "type": "object",
+        "description": "Serializer for SOP draft preview in list view, providing only essential preview information.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "auto_publish": {
+            "type": "boolean"
+          },
+          "category": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "section": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "abbreviation": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "readOnly": true
+          },
+          "created_by": {
+            "type": "string",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_updated_by": {
+            "type": "string",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "category",
+          "created_at",
+          "created_by",
+          "id",
+          "last_updated_at",
+          "last_updated_by",
+          "name",
+          "section",
+          "version"
+        ]
+      },
+      "SopPreview": {
+        "type": "object",
+        "description": "Serializer for SOP list view, providing only essential preview information.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "auto_publish": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "section": {
+            "type": "string",
+            "readOnly": true,
+            "nullable": true
+          },
+          "abbreviation": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/StateEnum"
+          },
+          "version": {
+            "type": "string",
+            "readOnly": true
+          },
+          "created_by": {
+            "type": "string",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_updated_by": {
+            "type": "string",
+            "readOnly": true
+          },
+          "draft": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SopDraftPreview"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VersionType"
+            },
+            "readOnly": true
+          },
+          "archived": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ArchiveState"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "required": [
+          "archived",
+          "category",
+          "created_at",
+          "created_by",
+          "draft",
+          "id",
+          "last_updated_at",
+          "last_updated_by",
+          "name",
+          "section",
+          "version",
+          "versions"
+        ]
+      },
+      "StateEnum": {
+        "enum": [
+          "DRAFT",
+          "REVIEW",
+          "SIGNING",
+          "FINAL"
+        ],
+        "type": "string",
+        "description": "* `DRAFT` - Draft\n* `REVIEW` - Review\n* `SIGNING` - Signing\n* `FINAL` - Final"
+      },
+      "VersionType": {
+        "type": "object",
+        "properties": {
+          "sop_id": {
+            "type": "integer"
+          },
+          "commit_message": {
+            "type": "string"
+          },
+          "version_number": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_by": {
+            "type": "string"
+          },
+          "is_draft": {
+            "type": "boolean"
+          },
+          "is_latest_approved": {
+            "type": "boolean"
+          },
+          "read_only": {
+            "type": "boolean"
+          },
+          "direct_approval_published_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "direct_approval_published_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "approval_signature": {
+            "nullable": true
+          },
+          "conventions_snapshot": {
+            "nullable": true
+          }
+        },
+        "required": [
+          "commit_message",
+          "created_at",
+          "created_by",
+          "is_draft",
+          "is_latest_approved",
+          "read_only",
+          "sop_id",
+          "updated_at",
+          "updated_by",
+          "version_number"
+        ]
+      },
+      "WorkinstructionBackground": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "id",
+          "topic"
+        ]
+      },
+      "WorkinstructionDetails": {
+        "type": "object",
+        "description": "Adds nested create feature",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "linked_sop": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "readOnly": true
+          },
+          "linked_sop_details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "readOnly": true
+          },
+          "linked_forms": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "readOnly": true
+          },
+          "linked_forms_details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "readOnly": true
+          },
+          "linked_workinstruction": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "readOnly": true
+          },
+          "linked_workinstruction_details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "readOnly": true
+          },
+          "linked_background_information": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkinstructionBackground"
+            }
+          },
+          "version": {
+            "type": "string",
+            "readOnly": true
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StateEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "approval_signature": {
+            "readOnly": true
+          },
+          "conventions_snapshot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConventionsSnapshot"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true
+          },
+          "archived": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ArchiveState"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "created_by": {
+            "type": "string"
+          },
+          "last_updated_by": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "formal_reviewer": {
+            "type": "string"
+          },
+          "reviewers": {},
+          "name": {
+            "type": "string"
+          },
+          "abbreviation": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "xml": {
+            "type": "string"
+          },
+          "auto_publish": {
+            "type": "boolean"
+          },
+          "direct_approval_published_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "direct_approval_published_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "glossary": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "linked_sop_drafts": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "approval_signature",
+          "archived",
+          "conventions_snapshot",
+          "created_at",
+          "created_by",
+          "id",
+          "last_updated_at",
+          "linked_forms",
+          "linked_forms_details",
+          "linked_sop",
+          "linked_sop_details",
+          "linked_workinstruction",
+          "linked_workinstruction_details",
+          "name",
+          "state",
+          "version"
+        ]
+      },
+      "WorkinstructionDraft": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "linked_background_information": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WorkinstructionDraftBackground"
+            }
+          },
+          "version": {
+            "type": "string",
+            "readOnly": true
+          },
+          "state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StateEnum"
+              }
+            ],
+            "readOnly": true
+          },
+          "created_by": {
+            "type": "string",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_updated_by": {
+            "type": "string",
+            "readOnly": true
+          },
+          "base_workinstruction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkinstructionDetails"
+              }
+            ],
+            "readOnly": true
+          },
+          "conventions_snapshot": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ConventionsSnapshot"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true
+          },
+          "author": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "formal_reviewer": {
+            "type": "string"
+          },
+          "reviewers": {},
+          "name": {
+            "type": "string"
+          },
+          "abbreviation": {
+            "type": "string"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "xml": {
+            "type": "string"
+          },
+          "auto_publish": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "base_workinstruction",
+          "conventions_snapshot",
+          "created_at",
+          "created_by",
+          "id",
+          "last_updated_at",
+          "last_updated_by",
+          "name",
+          "state",
+          "version"
+        ]
+      },
+      "WorkinstructionDraftBackground": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "id",
+          "topic"
+        ]
+      },
+      "WorkinstructionDraftPreview": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "readOnly": true
+          },
+          "author": {
+            "type": "string",
+            "readOnly": true
+          },
+          "abbreviation": {
+            "type": "string",
+            "readOnly": true
+          },
+          "version": {
+            "type": "string",
+            "readOnly": true
+          },
+          "created_by": {
+            "type": "string",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          }
+        },
+        "required": [
+          "abbreviation",
+          "author",
+          "created_at",
+          "created_by",
+          "id",
+          "last_updated_at",
+          "name",
+          "version"
+        ]
+      },
+      "WorkinstructionOverview": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "abbreviation": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/StateEnum"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "created_by": {
+            "type": "string",
+            "readOnly": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "last_updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "linked_sop": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "draft": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WorkinstructionDraftPreview"
+              }
+            ],
+            "readOnly": true,
+            "nullable": true
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VersionType"
+            },
+            "readOnly": true
+          },
+          "archived": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ArchiveState"
+              }
+            ],
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "required": [
+          "archived",
+          "created_at",
+          "created_by",
+          "draft",
+          "id",
+          "last_updated_at",
+          "name",
+          "versions"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ]
+}

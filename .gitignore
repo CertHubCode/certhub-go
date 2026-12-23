@@ -1,0 +1,8 @@
+# Go test output
+*.test
+*.out
+coverage.*
+/test-results/
+# certhub-python checkout used by spec-sync
+/_certhub-python/
+.env

@@ -1,0 +1,1254 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Document API",
+    "summary": "Service to Store and retrieve TipTap text documents",
+    "version": "1.19.4"
+  },
+  "paths": {
+    "/documents/histories/": {
+      "post": {
+        "tags": [
+          "documenthistories"
+        ],
+        "summary": "Create New Document History",
+        "operationId": "create_new_document_history_documents_histories__post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentHistoryCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentHistory"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Locked"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "x-public": true
+      }
+    },
+    "/documents/revisions/{document_id}": {
+      "post": {
+        "tags": [
+          "documentrevisions"
+        ],
+        "summary": "Create New Document Revision",
+        "operationId": "create_new_document_revision_documents_revisions__document_id__post",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "5eb7cf5a86d9755df3a6c593",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentRevisionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentRevision"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "423": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Locked"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Gateway"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "x-public": true
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ApprovalProcessSettings": {
+        "properties": {
+          "author_principal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author Principal Id"
+          },
+          "reviewer_principal_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reviewer Principal Ids"
+          },
+          "owner_principal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner Principal Id"
+          },
+          "auto_publish": {
+            "type": "boolean",
+            "title": "Auto Publish",
+            "default": false
+          }
+        },
+        "type": "object",
+        "title": "ApprovalProcessSettings"
+      },
+      "AuditInfo": {
+        "properties": {
+          "user_id_created": {
+            "type": "string",
+            "title": "User Id Created"
+          },
+          "timestamp_created": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Timestamp Created"
+          },
+          "user_id_last_updated": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id Last Updated"
+          },
+          "timestamp_last_updated": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timestamp Last Updated"
+          },
+          "last_action": {
+            "$ref": "#/components/schemas/LastActionType"
+          },
+          "direct_approval_published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direct Approval Published At"
+          },
+          "direct_approval_published_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Direct Approval Published By"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id_created",
+          "timestamp_created",
+          "last_action"
+        ],
+        "title": "AuditInfo"
+      },
+      "ConventionsDates": {
+        "properties": {
+          "date_format": {
+            "type": "string",
+            "title": "Date Format"
+          },
+          "datetime_format": {
+            "type": "string",
+            "title": "Datetime Format"
+          },
+          "time_zone": {
+            "type": "string",
+            "title": "Time Zone"
+          },
+          "show_time_zone": {
+            "type": "boolean",
+            "title": "Show Time Zone"
+          },
+          "resolved": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ResolvedFormat"
+            },
+            "type": "object",
+            "title": "Resolved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date_format",
+          "datetime_format",
+          "time_zone",
+          "show_time_zone",
+          "resolved"
+        ],
+        "title": "ConventionsDates"
+      },
+      "ConventionsDocumentNames": {
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "title": "Pattern"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pattern"
+        ],
+        "title": "ConventionsDocumentNames"
+      },
+      "ConventionsSnapshot": {
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "title": "Schema Version",
+            "description": "Version of the conventions document shape. Known: 1."
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "Where the conventions came from. Known: \"tenant\" (read from AccessControl), \"legacy-default\" (the read failed, the pinned standard was used)."
+          },
+          "standard": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standard",
+            "description": "The pinned standard used instead of the tenant's conventions; null for source \"tenant\". Known: \"legacy-v1\"."
+          },
+          "dates": {
+            "$ref": "#/components/schemas/ConventionsDates"
+          },
+          "document_names": {
+            "$ref": "#/components/schemas/ConventionsDocumentNames"
+          },
+          "conventions_effective_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "format": "date-time",
+            "title": "Conventions Effective From"
+          },
+          "conventions_updated_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "format": "date-time",
+            "title": "Conventions Updated At"
+          },
+          "fetched_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Fetched At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "schema_version",
+          "source",
+          "dates",
+          "document_names",
+          "fetched_at"
+        ],
+        "title": "ConventionsSnapshot",
+        "description": "The tenant's conventions as they were when the approval process started:\nwhat renders the approved record (dates, document name). Frozen: a later\nchange in AccessControl never reaches it, and nothing writes it after the start.\n\n``source`` is \"tenant\" (read from AccessControl) or \"legacy-default\" (the read\nfailed, so ``standard`` legacy-v1 was used). Processes started before the\nsnapshot existed have none; readers render them with legacy-v1."
+      },
+      "DocumentContext": {
+        "properties": {
+          "sop": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sop"
+          },
+          "work_instruction": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Work Instruction"
+          },
+          "form": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product"
+          },
+          "product_family": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Family"
+          },
+          "group_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Id"
+          },
+          "filter_tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filter Tag"
+          }
+        },
+        "type": "object",
+        "title": "DocumentContext"
+      },
+      "DocumentHistory": {
+        "properties": {
+          "_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "MongoDB document ObjectID"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "current_version": {
+            "type": "string",
+            "title": "Current Version",
+            "default": "0.0"
+          },
+          "revisions": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentRevisionPreview"
+            },
+            "type": "array",
+            "title": "Revisions"
+          },
+          "creates_record": {
+            "type": "boolean",
+            "title": "Creates Record",
+            "default": false
+          },
+          "template_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Id"
+          },
+          "parent_folder_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Folder Id"
+          },
+          "tenant_metadata": {
+            "$ref": "#/components/schemas/TenantMetadata"
+          },
+          "abbreviation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abbreviation"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "audit_info": {
+            "$ref": "#/components/schemas/AuditInfo"
+          },
+          "jurisdiction_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "revisions",
+          "tenant_metadata",
+          "audit_info"
+        ],
+        "title": "DocumentHistory"
+      },
+      "DocumentHistoryCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "template_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Template Id"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parent_folder_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Folder Id"
+          },
+          "abbreviation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abbreviation"
+          },
+          "jurisdiction_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction Ids"
+          },
+          "page_orientation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageOrientation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "DocumentHistoryCreate"
+      },
+      "DocumentRevision": {
+        "properties": {
+          "_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id",
+            "description": "MongoDB document ObjectID"
+          },
+          "parent_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "example": "5eb7cf5a86d9755df3a6c593"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "commit_message": {
+            "type": "string",
+            "title": "Commit Message"
+          },
+          "read_only": {
+            "type": "boolean",
+            "title": "Read Only",
+            "default": false
+          },
+          "is_latest_approved": {
+            "type": "boolean",
+            "title": "Is Latest Approved",
+            "default": false
+          },
+          "tenant_metadata": {
+            "$ref": "#/components/schemas/TenantMetadata"
+          },
+          "audit_info": {
+            "$ref": "#/components/schemas/AuditInfo"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approval_process_settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalProcessSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approval_signature": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approval Signature"
+          },
+          "conventions_snapshot": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConventionsSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data",
+            "default": {}
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "abbreviation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abbreviation"
+          },
+          "jurisdiction_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction Ids"
+          },
+          "page_orientation": {
+            "$ref": "#/components/schemas/PageOrientation",
+            "default": "portrait"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "version",
+          "commit_message",
+          "tenant_metadata",
+          "audit_info"
+        ],
+        "title": "DocumentRevision"
+      },
+      "DocumentRevisionCreate": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Data"
+          },
+          "commit_message": {
+            "type": "string",
+            "title": "Commit Message"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "abbreviation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abbreviation"
+          },
+          "approval_process_settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalProcessSettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "jurisdiction_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jurisdiction Ids"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "page_orientation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageOrientation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "data",
+          "commit_message",
+          "context"
+        ],
+        "title": "DocumentRevisionCreate"
+      },
+      "DocumentRevisionPreview": {
+        "properties": {
+          "version": {
+            "type": "string",
+            "title": "Version"
+          },
+          "commit_message": {
+            "type": "string",
+            "title": "Commit Message"
+          },
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision_id": {
+            "type": "string",
+            "title": "Revision Id",
+            "example": "5eb7cf5a86d9755df3a6c593"
+          },
+          "read_only": {
+            "type": "boolean",
+            "title": "Read Only",
+            "default": false
+          },
+          "is_latest_approved": {
+            "type": "boolean",
+            "title": "Is Latest Approved",
+            "default": false
+          },
+          "abbreviation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abbreviation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "version",
+          "commit_message",
+          "revision_id"
+        ],
+        "title": "DocumentRevisionPreview"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "title": "Detail"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Params"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorResponseCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "title": "ErrorResponse"
+      },
+      "ErrorResponseCode": {
+        "type": "string",
+        "enum": [
+          "not_found",
+          "conflict",
+          "read_only",
+          "validation_error",
+          "forbidden",
+          "not_authenticated",
+          "business_rule_violated",
+          "unprocessable",
+          "service_unavailable",
+          "upstream_error",
+          "internal_error",
+          "mfa_required",
+          "value_bearing_in_use",
+          "trace_sync_failed",
+          "draft_content_changed",
+          "collab_revision_gone",
+          "draft_version_mismatch",
+          "draft_delete_not_owner",
+          "draft_delete_stale_head",
+          "draft_delete_not_a_draft",
+          "draft_delete_read_only",
+          "draft_delete_in_approval",
+          "draft_delete_no_previous_version",
+          "draft_delete_approval_check_unavailable",
+          "draft_delete_concurrent_write",
+          "method_not_allowed",
+          "not_acceptable",
+          "unsupported_media_type",
+          "throttled",
+          "parse_error",
+          "abbreviations_must_be_unique",
+          "unapproved_knowledge_references",
+          "knowledge_version_check_unavailable",
+          "collab_document_gone",
+          "step_up_required",
+          "approval_required",
+          "content_changed",
+          "approval_revision_mismatch",
+          "signer_name_missing",
+          "approval_in_progress",
+          "approval_check_unavailable",
+          "publish_edit_required",
+          "service_integration_error"
+        ],
+        "title": "ErrorResponseCode"
+      },
+      "LastActionType": {
+        "type": "string",
+        "enum": [
+          "created",
+          "updated",
+          "published"
+        ],
+        "title": "LastActionType"
+      },
+      "PageOrientation": {
+        "type": "string",
+        "enum": [
+          "portrait",
+          "landscape"
+        ],
+        "title": "PageOrientation"
+      },
+      "ResolvedFormat": {
+        "properties": {
+          "strftime": {
+            "type": "string",
+            "title": "Strftime"
+          },
+          "dayjs": {
+            "type": "string",
+            "title": "Dayjs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "strftime",
+          "dayjs"
+        ],
+        "title": "ResolvedFormat",
+        "description": "One date preset in both forms AccessControl publishes: Python ``strftime``\n(Renderer) and dayjs (Frontend)."
+      },
+      "TenantMetadata": {
+        "properties": {
+          "tenant_id": {
+            "type": "string",
+            "title": "Tenant Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "tenant_id"
+        ],
+        "title": "TenantMetadata"
+      }
+    },
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  },
+  "security": [
+    {
+      "ApiKeyAuth": []
+    }
+  ]
+}

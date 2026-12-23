@@ -1,0 +1,55 @@
+name: Release
+
+# On a vX.Y.Z tag (a GitHub release creates it): check the tag equals Version in
+# client.go, run CI and the live tests, then ask proxy.golang.org for the version so
+# `go get github.com/CertHubCode/certhub-go@vX.Y.Z` works at once and pkg.go.dev lists it.
+# Publishing itself is the tag: Go needs no registry account or token.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag equals Version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          VERSION="$(make -s version)"
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::tag $TAG but client.go says Version = $VERSION"; exit 1
+          fi
+          grep -q "^## $VERSION\$" CHANGELOG.md || { echo "::error::CHANGELOG.md has no '## $VERSION' entry"; exit 1; }
+
+  ci:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  live:
+    needs: version
+    uses: ./.github/workflows/live-api.yml
+    with:
+      write: true
+    secrets: inherit
+
+  publish:
+    needs: [ci, live]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Fetch the version through proxy.golang.org
+        env:
+          TAG: ${{ github.ref_name }}
+          GOPROXY: https://proxy.golang.org
+          GOFLAGS: -mod=mod
+        run: |
+          go list -m "github.com/CertHubCode/certhub-go@$TAG"
+          echo "Published: https://pkg.go.dev/github.com/CertHubCode/certhub-go@$TAG" >> "$GITHUB_STEP_SUMMARY"
